@@ -227,22 +227,41 @@ class TestMain:
         testobj.files = []
         monkeypatch.setattr(testee.Main, 'lint', MockMain.lint)
         testobj.scan(tmp_path)
-        assert capsys.readouterr().out == (
-                f"called Main.lint with args ({tmp_path / 'test'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'test.py'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'testing.py'!r},)\n")
-
-        # breakpoint()
+        # assert capsys.readouterr().out == (
+        #         f"called Main.lint with args ({tmp_path / 'test'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'test.py'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'testing.py'!r},)\n")
+        # iterdir garandeert geen volgorde, daarom sorteren
+        data = capsys.readouterr().out.split('\n')
+        assert sorted(data) == [
+                "",
+                f"called Main.lint with args ({tmp_path / 'test'!r},)",
+                f"called Main.lint with args ({tmp_path / 'test.py'!r},)",
+                f"called Main.lint with args ({tmp_path / 'testing.py'!r},)"]
         testobj.scan(tmp_path, True)
-        assert capsys.readouterr().out == (
-                f"called Main.lint with args ({tmp_path / 'test'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'test.py'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'testing.py'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'testdir' / 'testing.pyw'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'testdir' / 'test.pyw'!r},)\n")
-
+        # assert capsys.readouterr().out == (
+        #         f"called Main.lint with args ({tmp_path / 'test'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'test.py'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'testing.py'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'testdir' / 'testing.pyw'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'testdir' / 'test.pyw'!r},)\n")
+        # iterdir garandeert geen volgorde, daarom sorteren
+        data = capsys.readouterr().out.split('\n')
+        assert sorted(data) == [
+                "",
+                f"called Main.lint with args ({tmp_path / 'test'!r},)",
+                f"called Main.lint with args ({tmp_path / 'test.py'!r},)",
+                f"called Main.lint with args ({tmp_path / 'testdir' / 'test.pyw'!r},)",
+                f"called Main.lint with args ({tmp_path / 'testdir' / 'testing.pyw'!r},)",
+                f"called Main.lint with args ({tmp_path / 'testing.py'!r},)"]
         testobj.files = [tmp_path / 'test.py', tmp_path / 'testdir' / 'testing.pyw']
         testobj.scan(tmp_path, recursive=True)
-        assert capsys.readouterr().out == (
-                f"called Main.lint with args ({tmp_path / 'test.py'!r},)\n"
-                f"called Main.lint with args ({tmp_path / 'testdir' / 'testing.pyw'!r},)\n")
+        # assert capsys.readouterr().out == (
+        #         f"called Main.lint with args ({tmp_path / 'test.py'!r},)\n"
+        #         f"called Main.lint with args ({tmp_path / 'testdir' / 'testing.pyw'!r},)\n")
+        # iterdir garandeert geen volgorde, daarom sorteren
+        data = capsys.readouterr().out.split('\n')
+        assert sorted(data) == [
+                "",
+                f"called Main.lint with args ({tmp_path / 'test.py'!r},)",
+                f"called Main.lint with args ({tmp_path / 'testdir' / 'testing.pyw'!r},)"]
