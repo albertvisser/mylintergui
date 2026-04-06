@@ -608,7 +608,7 @@ class TestFilterOptionsGui:
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('caption', {testobj})\n"
                 "called Grid.addWidget with arg MockLabel at (1, 0)\n"
-                "called LineEdit.__init__\n"
+                f"called LineEdit.__init__ with args ({testobj},)\n"
                 "called LineEdit.setText with arg `initialtext`\n"
                 "called Grid.addWidget with arg MockLineEdit at (1, 1)\n")
         testobj.row = 0
@@ -618,7 +618,7 @@ class TestFilterOptionsGui:
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('caption', {testobj})\n"
                 "called Grid.addWidget with arg MockLabel at (1, 0)\n"
-                "called LineEdit.__init__\n"
+                f"called LineEdit.__init__ with args ({testobj},)\n"
                 "called LineEdit.setMinimumWidth with arg `50`\n"
                 "called LineEdit.setText with arg `initialtext`\n"
                 "called Grid.addWidget with arg MockLineEdit at (1, 1)\n")
@@ -664,7 +664,7 @@ class TestFilterOptionsGui:
         """unittest for FilterOptionsGui.get_textentry_value
         """
         textfield = mockqtw.MockLineEdit()
-        assert capsys.readouterr().out == "called LineEdit.__init__\n"
+        assert capsys.readouterr().out == "called LineEdit.__init__ with args ()\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         assert testobj.get_textentry_value(textfield) == ""
         assert capsys.readouterr().out == ("called LineEdit.text\n")
@@ -761,12 +761,12 @@ class TestQuietOptionsGui:
         assert capsys.readouterr().out == "called HBox.__init__\n"
         result = testobj.add_textentry_to_line(line, 'initialtext')
         assert isinstance(result, testee.qtw.QLineEdit)
-        assert capsys.readouterr().out == ("called LineEdit.__init__\n"
+        assert capsys.readouterr().out == (f"called LineEdit.__init__ with args ({testobj},)\n"
                                            "called LineEdit.setText with arg `initialtext`\n"
                                            "called HBox.addWidget with arg MockLineEdit\n")
         result = testobj.add_textentry_to_line(line, 'initialtext', width=10)
         assert isinstance(result, testee.qtw.QLineEdit)
-        assert capsys.readouterr().out == ("called LineEdit.__init__\n"
+        assert capsys.readouterr().out == (f"called LineEdit.__init__ with args ({testobj},)\n"
                                            "called LineEdit.setMaximumWidth with arg `10`\n"
                                            "called LineEdit.setMinimumWidth with arg `10`\n"
                                            "called LineEdit.setText with arg `initialtext`\n"
@@ -865,7 +865,7 @@ class TestQuietOptionsGui:
         """unittest for QuietOptionsGui.set_textentry_value
         """
         textfield = mockqtw.MockLineEdit()
-        assert capsys.readouterr().out == "called LineEdit.__init__\n"
+        assert capsys.readouterr().out == "called LineEdit.__init__ with args ()\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.set_textentry_value(textfield, 'value')
         assert capsys.readouterr().out == "called LineEdit.setText with arg `value`\n"
@@ -874,7 +874,7 @@ class TestQuietOptionsGui:
         """unittest for QuietOptionsGui.get_textentry_value
         """
         textfield = mockqtw.MockLineEdit()
-        assert capsys.readouterr().out == "called LineEdit.__init__\n"
+        assert capsys.readouterr().out == "called LineEdit.__init__ with args ()\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         assert testobj.get_textentry_value(textfield) == ""
         assert capsys.readouterr().out == "called LineEdit.text\n"
