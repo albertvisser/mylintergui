@@ -401,14 +401,14 @@ class LinterApp:
         ok = gui.show_dialog(QuietOptions(self).gui)
         if not ok:
             return
-        if self.gui.newquietoptions['single_file']:
+        if self.newquietoptions['single_file']:
             self.quiet_options['dest'] = Mode.single.name
         else:
             self.quiet_options['dest'] = Mode.multi.name
-        test = self.gui.newquietoptions['fname']
+        test = self.newquietoptions['fname']
         if test:
             self.quiet_options['fname'] = test
-        test = self.gui.newquietoptions['pattern']
+        test = self.newquietoptions['pattern']
         if test:
             self.quiet_options['pattern'] = test
 
@@ -439,10 +439,10 @@ class LinterApp:
         rekening houden met verschillende opbouw van de optie string:
         voor pylint is het ['name', 'value'], voor flake8 is het ['name=value']
         """
-        linter = self.gui.get_radiogroup_checked(self.gui.linters)
+        linter = self.gui.get_radiogroup_checked(self.linters)
         if not linter:
             return
-        test = self.gui.get_radiogroup_checked(self.gui.check_options)
+        test = self.gui.get_radiogroup_checked(self.check_options)
         if not test or test == 'default':
             return
         fnaam = checktypes[test][linter][-1].split('=')[-1]
