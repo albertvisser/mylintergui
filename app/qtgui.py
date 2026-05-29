@@ -482,7 +482,8 @@ class ResultsGui(qtw.QDialog):
         self.master = master
         super().__init__(parent)
         self.setWindowTitle(title)
-        self.setWindowIcon(parent.appicon)
+        self.appicon = parent.appicon
+        self.setWindowIcon(self.appicon)
         self.vbox = qtw.QVBoxLayout()
         self.setLayout(self.vbox)
         self.resize(574 + breedte, 480)
