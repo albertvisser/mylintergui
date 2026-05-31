@@ -333,6 +333,18 @@ class TestLinterGui:
                 f"called CheckBox.__init__ with args ('text', {testobj})\n"
                 "called Grid.addWidget with arg MockCheckBox at (2, 1)\n")
         testobj.row = 1
+        result = testobj.add_checkbox_line('text', margin=True)
+        assert isinstance(result[0], testee.qtw.QCheckBox)
+        assert result[1] is None
+        assert testobj.row == 2
+        assert capsys.readouterr().out == (
+                "called HBox.__init__\n"
+                f"called CheckBox.__init__ with args ('text', {testobj})\n"
+                "called HBox.addSpacing\n"
+                "called HBox.addWidget with arg MockCheckBox\n"
+                "called HBox.addStretch\n"
+                "called Grid.addLayout with arg MockHBoxLayout at (2, 1)\n")
+        testobj.row = 1
         result = testobj.add_checkbox_line('text', True, (1, 2), ('btn', callback))
         assert isinstance(result[0], testee.qtw.QCheckBox)
         assert isinstance(result[1], testee.qtw.QSpinBox)

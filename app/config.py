@@ -5,7 +5,7 @@ import enum
 
 cmddict = {'flake8': {'command': ('python', '-m', 'flake8', '{}')},
            'pylint': {'command': ('pylint', '--reports=no', '{}')},
-           'ruff': {'command': ('ruff', 'check', '{}')}}
+           'ruff': {'command': ('ruff', 'check', '--output-format=concise', '{}')}}
 checktypes = {'testing': {'pylint': ['--rcfile', '/home/albert/.pylintrc-testing'],
                           'flake8': ['--config=/home/albert/.config/flake8-testing'],
                           'ruff': ['--config=/home/albert/.ruff-testing.toml']},

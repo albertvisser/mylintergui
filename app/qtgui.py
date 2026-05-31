@@ -139,29 +139,32 @@ class LinterGui(qtw.QWidget):
         lbox.insertItems(0, values)
         self.grid.addWidget(lbox, self.row, 0, 1, 3)
 
-    def add_checkbox_line(self, text, toggle=False, spinner=None, button=None):
+    def add_checkbox_line(self, text, toggle=False, spinnerdef=None, buttondef=None, margin=False):
         """add a line to the GUI containing a checkbox
         """
         self.row += 1
-        if spinner or button:
+        makebox = spinnerdef or buttondef or margin
+        if makebox:
             box = qtw.QHBoxLayout()
         chk = qtw.QCheckBox(text, self)
         if toggle:
             chk.toggle()
-        if spinner or button:
+        if margin:
+            box.addSpacing(20)
+        if makebox:
             box.addWidget(chk)
-        if spinner:
+        if spinnerdef:
             spin = qtw.QSpinBox(self)
-            spin.setMinimum(spinner[0])
-            spin.setValue(spinner[1])
+            spin.setMinimum(spinnerdef[0])
+            spin.setValue(spinnerdef[1])
             box.addWidget(spin)
         else:
             spin = None
-        if button:
-            btn = qtw.QPushButton(button[0], self)
-            btn.clicked.connect(button[1])
+        if buttondef:
+            btn = qtw.QPushButton(buttondef[0], self)
+            btn.clicked.connect(buttondef[1])
             box.addWidget(btn)
-        if spinner or button:
+        if makebox:
             box.addStretch()
             self.grid.addLayout(box, self.row, 1)
         else:

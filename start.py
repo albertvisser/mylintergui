@@ -30,8 +30,7 @@ parser.add_argument('-c', '--linter', dest='c', metavar='NAME',
                     help='specify checker/linter to use (%(choices)s)')
 parser.add_argument('-o', '--output-file', dest='o', metavar='NAME',
                     help='specify pattern for file(s) to send output to')
-parser.add_argument('-M', '--multiple-output-files', dest='mo', # metavar='',
-                    action='store_false',
+parser.add_argument('-M', '--multiple-output-files', dest='mo', action='store_true',
                     help='send output to multiple files (default: false)')
 parser.add_argument('-r', '--repo-files-only', dest='r', metavar='NAME',
                     help='check only tracked files for specified repository')

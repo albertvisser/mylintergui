@@ -33,8 +33,8 @@ class MockLinterGui:
 
     def add_checkbox_line(self, *args, **kwargs):
         print('called LinterGui.add_checkbox_line with args', args, kwargs)
-        if 'spinner' in kwargs:
-            return args[0], kwargs['spinner']
+        if 'spinnerdef' in kwargs:
+            return args[0], kwargs['spinnerdef']
         return args[0], None
 
     def add_buttons(self, *args):
@@ -57,6 +57,10 @@ class MockLinterGui:
 
     def set_checkbox_value(self, *args):
         print('called LinterGui.set_checkbox_value with args', args)
+
+    def get_checkbox_value(self, *args):
+        print('called LinterGui.get_checkbox_value with args', args)
+        return False
 
 
 class TestLinterApp:
@@ -180,8 +184,9 @@ class TestLinterApp:
         testobj.checking_type = ''
         testobj.p = {'filelist': [], 'subdirs': False}
         testobj._mru_items = {'dirs': []}
-        testobj.dest_from_input = 'True'
         testobj.linter_from_input = ''
+        testobj.dest_from_input = 'Outputfile'
+        testobj.multiple_output = True
         testobj.repo_only = 'Yes'
         testobj.setup_screen()
         assert testobj.check_options == 'Type of check:'
@@ -202,18 +207,20 @@ class TestLinterApp:
                 " ('In de volgende files/directories:', [])\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Use global whitelist/blacklist',)"
-                f" {{'toggle': True, 'button': ('Configure', {testobj.configure_filter})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_filter})}}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('ook subdirectories doorzoeken', False) {}\n"
                 "called LinterGui.add_checkbox_line with args"
-                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinner': (-1, 5)}\n"
+                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinnerdef': (-1, 5)}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer (sub)directories om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer bestanden om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Output to file(s) directly',)"
-                f" {{'toggle': 'True', 'button': ('Configure', {testobj.configure_quiet})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_quiet})}}\n"
+                "called LinterGui.add_checkbox_line with args"
+                " ('Single file',) {'toggle': False, 'margin': True}\n"
                 "called LinterGui.add_buttons with args"
                 f" ([('&Uitvoeren', {testobj.doe}), ('&Einde', {testobj.gui.close})],)\n"
                 "called LinterGui.finalize_display with args ('Check using:',)\n")
@@ -243,20 +250,22 @@ class TestLinterApp:
                 f" 'button': ('&Zoek', {testobj.gui.zoekdir})}}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Use global whitelist/blacklist',)"
-                f" {{'toggle': True, 'button': ('Configure', {testobj.configure_filter})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_filter})}}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Check repository files only (also does subdirectories)', 'Yes') {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('ook subdirectories doorzoeken', False) {}\n"
                 "called LinterGui.add_checkbox_line with args"
-                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinner': (-1, 5)}\n"
+                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinnerdef': (-1, 5)}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer (sub)directories om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer bestanden om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Output to file(s) directly',)"
-                f" {{'toggle': 'True', 'button': ('Configure', {testobj.configure_quiet})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_quiet})}}\n"
+                "called LinterGui.add_checkbox_line with args"
+                " ('Single file',) {'toggle': False, 'margin': True}\n"
                 "called LinterGui.add_buttons with args"
                 f" ([('&Uitvoeren', {testobj.doe}), ('&Einde', {testobj.gui.close})],)\n"
                 "called LinterGui.finalize_display with args ('Check using:',)\n")
@@ -283,14 +292,16 @@ class TestLinterApp:
                 "called LinterGui.add_checkbox_line with args"
                 " ('ook subdirectories doorzoeken', False) {}\n"
                 "called LinterGui.add_checkbox_line with args"
-                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinner': (-1, 5)}\n"
+                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinnerdef': (-1, 5)}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer (sub)directories om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer bestanden om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Output to file(s) directly',)"
-                f" {{'toggle': 'True', 'button': ('Configure', {testobj.configure_quiet})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_quiet})}}\n"
+                "called LinterGui.add_checkbox_line with args"
+                " ('Single file',) {'toggle': False, 'margin': True}\n"
                 "called LinterGui.add_buttons with args"
                 f" ([('&Uitvoeren', {testobj.doe}), ('&Einde', {testobj.gui.close})],)\n"
                 "called LinterGui.finalize_display with args ('Check using:',)\n")
@@ -316,7 +327,9 @@ class TestLinterApp:
                 f" ('In file/directory:', '{tmp_path}/xxx')\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Output to file(s) directly',)"
-                f" {{'toggle': 'True', 'button': ('Configure', {testobj.configure_quiet})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_quiet})}}\n"
+                "called LinterGui.add_checkbox_line with args"
+                " ('Single file',) {'toggle': False, 'margin': True}\n"
                 "called LinterGui.add_buttons with args"
                 f" ([('&Uitvoeren', {testobj.doe}), ('&Einde', {testobj.gui.close})],)\n"
                 "called LinterGui.finalize_display with args ('Check using:',)\n")
@@ -342,14 +355,16 @@ class TestLinterApp:
                 "called LinterGui.add_checkbox_line with args"
                 " ('ook subdirectories doorzoeken', False) {}\n"
                 "called LinterGui.add_checkbox_line with args"
-                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinner': (-1, 5)}\n"
+                " ('symlinks volgen - max. diepte (-1 is onbeperkt):',) {'spinnerdef': (-1, 5)}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer (sub)directories om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('selecteer bestanden om over te slaan',) {}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('Output to file(s) directly',)"
-                f" {{'toggle': 'True', 'button': ('Configure', {testobj.configure_quiet})}}\n"
+                f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_quiet})}}\n"
+                "called LinterGui.add_checkbox_line with args"
+                " ('Single file',) {'toggle': False, 'margin': True}\n"
                 "called LinterGui.add_buttons with args"
                 f" ([('&Uitvoeren', {testobj.doe}), ('&Einde', {testobj.gui.close})],)\n"
                 "called LinterGui.finalize_display with args ('Check using:',)\n")
@@ -424,17 +439,18 @@ class TestLinterApp:
         monkeypatch.setattr(testee.settings, 'get_project_dir', mock_get)
         testobj = self.setup_testobj(monkeypatch, capsys)
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', r=None, f=None, d=None, l=None)
+                                     m='mode', mo=False, r=None, f=None, d=None, l=None)
         assert testobj.set_mode(args) == ""
         assert testobj.linter_from_input == 'linter'
         assert testobj.dest_from_input == 'output_dest'
+        assert not testobj.multiple_output
         assert testobj.skip_screen == 'skip_screen_switch'
         assert testobj.checking_type == 'mode'
         assert not testobj.repo_only
         assert capsys.readouterr().out == ""
 
         args = types.SimpleNamespace(c=None, o=None, s=None,
-                                     m=None, r='reponame', f=None, d=None, l=None)
+                                     m=None, mo=False, r='reponame', f=None, d=None, l=None)
         assert testobj.set_mode(args) == "reponame"
         assert testobj.linter_from_input is None
         assert testobj.dest_from_input is None
@@ -444,19 +460,21 @@ class TestLinterApp:
         assert capsys.readouterr().out == "called settings.get_project_dir with arg 'reponame\n"
 
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', f='filename', r=None, d=None, l=None)
+                                     m='mode', mo=True, f='filename', r=None, d=None, l=None)
         assert testobj.set_mode(args) == "filename"
+        assert testobj.dest_from_input == 'output_dest'
+        assert testobj.multiple_output
         assert not testobj.repo_only
         assert capsys.readouterr().out == ""
 
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', d='dirname', f=None, r=None, l=None)
+                                     m='mode', mo=False, d='dirname', f=None, r=None, l=None)
         assert testobj.set_mode(args) == "dirname"
         assert not testobj.repo_only
         assert capsys.readouterr().out == ""
 
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', l='listfilename', f=None, d=None, r=None)
+                                     m='mode', mo=False, l='listfilename', f=None, d=None, r=None)
         assert testobj.set_mode(args) == "listfilename"
         assert not testobj.repo_only
         assert capsys.readouterr().out == ""
@@ -692,6 +710,12 @@ class TestLinterApp:
             self.gui = 'ResultsGui'
         def mock_show(*args, **kwargs):
             print('called show_dialog with args', args, kwargs)
+        def mock_get(*args):
+            print('called LinterGui.get_checkbox_value with args', args)
+            return True
+        def mock_get_2(*args):
+            print('called LinterGui.get_checkbox_value with args', args)
+            return args[0] == 'quiet'
         target = tmp_path / 'filename'
         target.touch()
         link = tmp_path / 'linkname'
@@ -704,6 +728,7 @@ class TestLinterApp:
         testobj.gui.meld_fout = mock_meld_fout
         testobj.gui.meld_info = mock_meld_info
         testobj.check_options = 'check-options'
+        testobj.quiet_options = {'fname': '<fname>', 'pattern': '<pattern>'}
         testobj.linters = 'linters'
         testobj.vraag_dir = 'dir'
         testobj.vraag_repo = 'repo'
@@ -711,6 +736,7 @@ class TestLinterApp:
         testobj.vraag_links = 'links'
         testobj.vraag_diepte = 'depth'
         testobj.vraag_quiet = 'quiet'
+        testobj.vraag_quiet_single = 'quiet_single'
         testobj.gui.execute_action = mock_execute
         testobj.schrijfini = mock_schrijf
         testobj.determine_items_to_skip = mock_determine
@@ -750,6 +776,7 @@ class TestLinterApp:
             "called Gui.meld_info with args ('Geen (lintbare) bestanden gevonden',)\n")
         monkeypatch.setattr(testee.Linter, '__init__', mock_init_3)
         testobj.common_part = 'common part'
+        testobj.dest_from_input = ''
         testobj.doe()
         assert isinstance(testobj.do_checks, testee.Linter)
         assert testobj.do_checks.ok
@@ -762,6 +789,7 @@ class TestLinterApp:
             " 'blacklist': {'black': 'list'}}\n"
             f"called is_lintable with arg {target}\n"
             "called Gui.execute_action\n"
+            "called LinterGui.get_checkbox_value with args ('quiet',)\n"
             f"called Results.__init__ with args ({testobj}, 'common part')\n"
             "called show_dialog with args ('ResultsGui',) {}\n")
         testobj.p['filelist'] = [tmp_path]
@@ -791,6 +819,7 @@ class TestLinterApp:
             "called LinterApp.mock_determine_items_to_skip\n"
             f"called is_lintable with arg {target}\n"
             "called Gui.execute_action\n"
+            "called LinterGui.get_checkbox_value with args ('quiet',)\n"
             f"called Results.__init__ with args ({testobj}, 'common part')\n"
             "called show_dialog with args ('ResultsGui',) {}\n")
         monkeypatch.setattr(testee, 'is_lintable', mock_is_lintable_2)
@@ -807,6 +836,71 @@ class TestLinterApp:
             "called LinterApp.mock_determine_items_to_skip\n"
             f"called is_lintable with arg {target}\n"
             "called Gui.meld_info with args ('Geen (lintbare) bestanden gevonden',)\n")
+        # 294-299 	LinterApp.doe: self.vraag_quiet geeft True
+        # 		self.vraag_quiet_single geeft true of false
+        # 		self.dest_from_input heeft waarde of niet
+        # 301->exit	self.dest_from_input heeft waarde
+        monkeypatch.setattr(testee, 'is_lintable', mock_is_lintable)
+        testobj.gui.get_checkbox_value = mock_get
+        testobj.dest_from_input = 'xxx'
+        testobj.doe()
+        assert isinstance(testobj.do_checks, testee.Linter)
+        assert testobj.do_checks.ok
+        assert testobj.do_checks.filenames == [target]
+        assert testobj.p['filelist'] == [target, target.parent]
+        assert not testobj.multiple_output
+        assert capsys.readouterr().out == (
+            "called LinterApp.check_screen_input\n"
+            f"called LinterApp.schrijfini with arg '{target.parent}'\n"
+            f"called Linter.__init__ with args {{'filelist': [{target!r}, {tmp_path!r}],"
+            " 'blacklist': {'black': 'list'}}\n"
+            "called LinterApp.mock_determine_items_to_skip\n"
+            f"called is_lintable with arg {target}\n"
+            "called Gui.execute_action\n"
+            "called LinterGui.get_checkbox_value with args ('quiet',)\n"
+            "called LinterGui.get_checkbox_value with args ('quiet_single',)\n"
+            f"called Results.__init__ with args ({testobj}, 'common part')\n")
+        # 296-299
+        testobj.dest_from_input = ''
+        testobj.doe()
+        assert isinstance(testobj.do_checks, testee.Linter)
+        assert testobj.do_checks.ok
+        assert testobj.do_checks.filenames == [target]
+        assert testobj.p['filelist'] == [target, target.parent]
+        assert not testobj.multiple_output
+        assert testobj.dest_from_input == '<fname>'  # '<pattern>'
+        assert capsys.readouterr().out == (
+            "called LinterApp.check_screen_input\n"
+            f"called LinterApp.schrijfini with arg '{target.parent}'\n"
+            f"called Linter.__init__ with args {{'filelist': [{target!r}, {tmp_path!r}],"
+            " 'blacklist': {'black': 'list'}}\n"
+            "called LinterApp.mock_determine_items_to_skip\n"
+            f"called is_lintable with arg {target}\n"
+            "called Gui.execute_action\n"
+            "called LinterGui.get_checkbox_value with args ('quiet',)\n"
+            "called LinterGui.get_checkbox_value with args ('quiet_single',)\n"
+            f"called Results.__init__ with args ({testobj}, 'common part')\n")
+        # 297
+        testobj.gui.get_checkbox_value = mock_get_2
+        testobj.dest_from_input = ''
+        testobj.doe()
+        assert isinstance(testobj.do_checks, testee.Linter)
+        assert testobj.do_checks.ok
+        assert testobj.do_checks.filenames == [target]
+        assert testobj.p['filelist'] == [target, target.parent]
+        assert testobj.multiple_output
+        assert testobj.dest_from_input == '<pattern>'
+        assert capsys.readouterr().out == (
+            "called LinterApp.check_screen_input\n"
+            f"called LinterApp.schrijfini with arg '{target.parent}'\n"
+            f"called Linter.__init__ with args {{'filelist': [{target!r}, {tmp_path!r}],"
+            " 'blacklist': {'black': 'list'}}\n"
+            "called LinterApp.mock_determine_items_to_skip\n"
+            f"called is_lintable with arg {target}\n"
+            "called Gui.execute_action\n"
+            "called LinterGui.get_checkbox_value with args ('quiet',)\n"
+            "called LinterGui.get_checkbox_value with args ('quiet_single',)\n"
+            f"called Results.__init__ with args ({testobj}, 'common part')\n")
 
     def test_screen_input_check_type(self, monkeypatch, capsys):
         """unittest for LinterApp.check_screen_input
@@ -1277,21 +1371,21 @@ class TestLinterApp:
         monkeypatch.setattr(testee.QuietOptions, '__init__', mock_init)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.quiet_options = {}
-        testobj.gui.newquietoptions = {}
+        testobj.newquietoptions = {}
         testobj.configure_quiet()
         assert testobj.quiet_options == {}
         assert capsys.readouterr().out == (
             f"called QuietOptions.__init__ with args ({testobj},)\n"
             "called gui.show_dialog with args ('QuietOptionsGui',)\n")
         monkeypatch.setattr(testee.gui, 'show_dialog', mock_show_2)
-        testobj.gui.newquietoptions = {'single_file': False, 'fname': '', 'pattern': ''}
+        testobj.newquietoptions = {'single_file': False, 'fname': '', 'pattern': ''}
         testobj.configure_quiet()
         assert testobj.quiet_options == {'dest': testee.Mode.multi.name}
         assert capsys.readouterr().out == (
             f"called QuietOptions.__init__ with args ({testobj},)\n"
             "called gui.show_dialog with args ('QuietOptionsGui',)\n")
         testobj.quiet_options = {}
-        testobj.gui.newquietoptions = {'single_file': True, 'fname': 'xxx', 'pattern': 'yyy'}
+        testobj.newquietoptions = {'single_file': True, 'fname': 'xxx', 'pattern': 'yyy'}
         testobj.configure_quiet()
         assert testobj.quiet_options == {'dest': testee.Mode.single.name, 'fname': 'xxx',
                                          'pattern': 'yyy'}
@@ -1381,12 +1475,13 @@ class TestLinterApp:
         monkeypatch.setattr(testee, 'checktypes', {'yyy': {'xxx': ['qq', 'rr=ss']}})
         monkeypatch.setattr(testee.subprocess, 'run', mock_run)
         testobj = self.setup_testobj(monkeypatch, capsys)
-        testobj.gui.linters = 'qqq'
-        testobj.gui.check_options = 'check'
+        testobj.linters = 'qqq'
+        testobj.check_options = 'check'
         testobj.editor_option = (['aa'], '{} bb', 'cc')
         testobj.gui.get_radiogroup_checked = mock_check
         testobj.configure_linter()
-        assert capsys.readouterr().out == "called LinterGui.get_radiogroup_checked with args ('qqq',)\n"
+        assert capsys.readouterr().out == (
+                "called LinterGui.get_radiogroup_checked with args ('qqq',)\n")
         testobj.gui.get_radiogroup_checked = mock_check_2
         testobj.configure_linter()
         assert capsys.readouterr().out == (
@@ -1850,6 +1945,7 @@ class TestQuietOptions:
                 "stub"
         monkeypatch.setattr(testee.gui, 'QuietOptionsGui', MockGui)
         parent = types.SimpleNamespace(gui='QuietOptionsGui', title='title', dest_from_input='qqq',
+                                       multiple_output=True,
                                        quiet_options={'dest': testee.Mode.standard.name,
                                                       'fname': 'xxx', 'pattern': 'yyy',
                                                       'ignore': 'zzz'}, )
@@ -1890,7 +1986,7 @@ class TestQuietOptions:
             "called QuietOptionsGui.end_line with args ('line',)\n"
             "called QuietOptionsGui.add_buttons with args"
             f" ([('&Terug', {testobj.gui.reject}), ('&Klaar', {testobj.gui.accept})],)\n"
-            "called QuietOptionsGui.set_radiobutton_value with args ('radiobutton', True)\n"
+            "called QuietOptionsGui.set_radiobutton_value with args ('radiobutton', False)\n"
             "called QuietOptionsGui.set_textentry_value with args ('textentry', 'qqq')\n")
         testobj.parent.dest_from_input = ''
         testobj = testee.QuietOptions(parent)
@@ -2163,13 +2259,27 @@ class TestResults:
                 "stub"
         def mock_populate_list(self):
             print('called Results.populate_list')
+        def mock_kopie(self):
+            print('called Results.kopie')
         parent = types.SimpleNamespace(resulttitel='title', gui='ResultsGui')
         parent.mode = testee.Mode.standard.value
+        parent.dest_from_input = 'xxx'
+        parent.multiple_output = False
         parent.do_checks = types.SimpleNamespace(filenames=['x', 'y'], rpt=['zz'],
                                                  results=['qq', 'rr'])
         monkeypatch.setattr(testee.gui, 'ResultsGui', MockGui)
         monkeypatch.setattr(testee.Results, 'populate_list', mock_populate_list)
-        testobj = testee.Results(parent, common_path='')
+        monkeypatch.setattr(testee.Results, 'kopie', mock_kopie)
+        testobj = testee.Results(parent)
+        assert testobj.parent == parent
+        assert testobj.common == ''
+        assert not hasattr(testobj, 'gui')
+        assert not hasattr(testobj, 'results')
+        assert not hasattr(testobj, 'filelist')
+        assert not hasattr(testobj, 'lijst')
+        assert capsys.readouterr().out == "called Results.kopie\n"
+        parent.dest_from_input = ''
+        testobj = testee.Results(parent)
         assert testobj.parent == parent
         assert testobj.common == ''
         assert isinstance(testobj.gui, testee.gui.ResultsGui)
@@ -2189,7 +2299,7 @@ class TestResults:
                 f" ('Copy to &File(s)', {testobj.kopie}),"
                 f" ('Copy to &Clipboard', {testobj.to_clipboard})],)\n")
         parent.mode = testee.Mode.single.value
-        testobj = testee.Results(parent, common_path='')
+        testobj = testee.Results(parent)
         assert testobj.parent == parent
         assert testobj.common == ''
         assert isinstance(testobj.gui, testee.gui.ResultsGui)
@@ -2311,16 +2421,17 @@ class TestResults:
         testobj.gui = 'ResultsGui'
         testobj.parent = types.SimpleNamespace(
                 title='title', gui='LinterGui', get_output_filename=mock_get,
+                dest_from_input = '',
                 newquietoptions={'single_file': True, 'fname': tmp_path / 'outfile'},
                 do_checks=types.SimpleNamespace(results={'x': 'xxxx', 'y': 'yyyy'}))
         testobj.kopie()
         assert capsys.readouterr().out == (
-                f"called QuietOptions.__init__ with args ({testobj},)\n"
+                f"called QuietOptions.__init__ with args ({testobj}, {testobj.parent})\n"
                 "called gui.dialog_message with args ('QuietOptionsGui',)\n")
         monkeypatch.setattr(testee.gui, 'show_dialog', mock_dialog_2)
         testobj.kopie()
         assert capsys.readouterr().out == (
-                f"called QuietOptions.__init__ with args ({testobj},)\n"
+                f"called QuietOptions.__init__ with args ({testobj}, {testobj.parent})\n"
                 "called gui.dialog_message with args ('QuietOptionsGui',)\n"
                 f"called LinterApp.get_output_filename with args ({tmp_path / 'outfile'!r},)\n"
                 "called gui.show_message with args"
@@ -2328,12 +2439,24 @@ class TestResults:
         testobj.parent.newquietoptions = {'single_file': False, 'pattern': 'outfilepattern'}
         testobj.kopie()
         assert capsys.readouterr().out == (
-                f"called QuietOptions.__init__ with args ({testobj},)\n"
+                f"called QuietOptions.__init__ with args ({testobj}, {testobj.parent})\n"
                 "called gui.dialog_message with args ('QuietOptionsGui',)\n"
                 "called LinterApp.get_output_filename with args ('outfilepattern', 'x')\n"
                 "called LinterApp.get_output_filename with args ('outfilepattern', 'y')\n"
                 "called gui.show_message with args"
                 " ('ResultsGui', 'title', 'Last output saved as outfilepattern')\n")
+        testobj.parent.dest_from_input = 'abcd'
+        testobj.parent.multiple_output = False
+        testobj.kopie()
+        assert capsys.readouterr().out == (
+                "called LinterApp.get_output_filename with args ('abcd',)\n"
+                "Output saved as abcd\n")
+        testobj.parent.multiple_output = True
+        testobj.kopie()
+        assert capsys.readouterr().out == (
+                "called LinterApp.get_output_filename with args ('abcd', 'x')\n"
+                "called LinterApp.get_output_filename with args ('abcd', 'y')\n"
+                "Last output saved as abcd\n")
 
     def test_help(self, monkeypatch, capsys):
         """unittest for Results.help

@@ -62,12 +62,13 @@ class LinterApp:
             self._mru_items[key] = []
         self._optionskey = "options"
         self._sections = ('dirs',)
-        self.quiet_keys = ('dest', 'pattern', 'fname', 'ignore')
+        # self.quiet_keys = ('dest', 'pattern', 'fname', 'ignore')
         self.quiet_options = {
             'dest': 'multi',
             'pattern': os.path.join('~', '.linters', '<linter>', '<ignore>', '<filename>-<date>'),
             'fname': '<linter>_results-<date>',
             'ignore': os.path.expanduser('~/projects')}
+        self.quiet_keys = tuple(self.quiet_options.keys())
         self._words = ('woord', 'woord', 'spec', 'pad', )
         self._optkeys = ("subdirs", "fromrepo")
         for key in self._optkeys:
@@ -109,8 +110,8 @@ class LinterApp:
             self.gui.show_multi_mode_info('In de volgende files/directories:', self.p['filelist'])
         if self.mode != Mode.single.value:
             self.vraag_filter = self.gui.add_checkbox_line(
-                    'Use global whitelist/blacklist', toggle=True,
-                    button=('Configure', self.configure_filter ))[0]
+                'Use global whitelist/blacklist', toggle=True,
+                buttondef=('Configure', self.configure_filter ))[0]
         if self.mode == Mode.standard.value:
             self.p['fromrepo'] = self.repo_only
             self.vraag_repo = self.gui.add_checkbox_line(
@@ -120,14 +121,16 @@ class LinterApp:
             self.vraag_subs = self.gui.add_checkbox_line(
                 txt + "ook subdirectories doorzoeken", self.p["subdirs"])[0]
             self.vraag_links, self.vraag_diepte = self.gui.add_checkbox_line(
-                    "symlinks volgen - max. diepte (-1 is onbeperkt):", spinner=(-1, 5))
+                "symlinks volgen - max. diepte (-1 is onbeperkt):", spinnerdef=(-1, 5))
             self.ask_skipdirs = self.gui.add_checkbox_line(
-                    "selecteer (sub)directories om over te slaan")[0]
+                "selecteer (sub)directories om over te slaan")[0]
             self.ask_skipfiles = self.gui.add_checkbox_line(
-                    "selecteer bestanden om over te slaan")[0]
-        self.vraag_quiet = self.gui.add_checkbox_line('Output to file(s) directly',
-                                                      toggle=self.dest_from_input,
-                                                      button=('Configure', self.configure_quiet))[0]
+                "selecteer bestanden om over te slaan")[0]
+        self.vraag_quiet = self.gui.add_checkbox_line(
+                'Output to file(s) directly', toggle=bool(self.dest_from_input),
+                buttondef=('Configure', self.configure_quiet))[0]
+        self.vraag_quiet_single = self.gui.add_checkbox_line(
+                'Single file', toggle=not self.multiple_output, margin=True)[0]
         self.gui.add_buttons([('&Uitvoeren', self.doe), ('&Einde', self.gui.close)])
         self.gui.finalize_display(self.linters)
 
@@ -164,6 +167,9 @@ class LinterApp:
         """
         self.linter_from_input = args.c
         self.dest_from_input = args.o
+        # kan dit^ niet gewoon self.quiet_options['fname'] of self.quiet_options['pattern']  worden?
+        self.multiple_output = args.mo
+        # kan dit^ niet gewoon self.quiet_optons['pattern'] worden?
         self.skip_screen = args.s
         self.checking_type = args.m
         self.repo_only = False
@@ -284,7 +290,16 @@ class LinterApp:
             self.gui.meld_info("Geen (lintbare) bestanden gevonden")
             return
         self.gui.execute_action()
-        gui.show_dialog(Results(self, self.common_part).gui)
+        if self.gui.get_checkbox_value(self.vraag_quiet):
+            self.multiple_output = not self.gui.get_checkbox_value(self.vraag_quiet_single)
+            if not self.dest_from_input:
+                if self.multiple_output:
+                    self.dest_from_input = self.quiet_options['pattern']
+                else:
+                    self.dest_from_input = self.quiet_options['fname']
+        dlg = Results(self, self.common_part)
+        if not self.dest_from_input:
+            gui.show_dialog(dlg.gui)
 
     def check_screen_input(self):
         "validation of screen fields split off to lessen testing complexity"
@@ -591,31 +606,32 @@ class QuietOptions:
     <date>: datetime.datetime.today().strftime('%Y%m%d%H%M%S')
     """
 
-    def __init__(self, parent):
+    def __init__(self, parent, main=None):
         self.parent = parent
-        self.gui = gui.QuietOptionsGui(self, parent.gui, parent.title)
+        self.main = main or parent
+        self.gui = gui.QuietOptionsGui(self, parent.gui, self.main.title)
         line = self.gui.start_line()
         self.gui.add_text_to_line(line, "Send output to:")
         self.gui.end_line(line)
 
         line = self.gui.start_line()
-        checked = self.parent.quiet_options['dest'] == Mode.single.name
+        checked = self.main.quiet_options['dest'] == Mode.single.name
         self.single = self.gui.add_radiobutton_to_line(line, 'Single file:', checked)
-        self.fname = self.gui.add_textentry_to_line(line, self.parent.quiet_options['fname'],
+        self.fname = self.gui.add_textentry_to_line(line, self.main.quiet_options['fname'],
                                                     width=TXTW)
         self.gui.add_button_to_line(line, 'Select', self.gui.browse)
         self.gui.end_line(line)
 
         line = self.gui.start_line()
-        checked = self.parent.quiet_options['dest'] == Mode.multi.name
+        checked = self.main.quiet_options['dest'] == Mode.multi.name
         self.multi = self.gui.add_radiobutton_to_line(line, 'Multiple files like:', checked)
-        self.pattern = self.gui.add_textentry_to_line(line, self.parent.quiet_options['pattern'],
+        self.pattern = self.gui.add_textentry_to_line(line, self.main.quiet_options['pattern'],
                                                     width=TXTW + 100)
         self.gui.end_line(line)
 
         line = self.gui.start_line()
         self.gui.add_text_to_line(line, '<ignore> part of filename:', before=26)
-        self.ignore = self.gui.add_textentry_to_line(line, self.parent.quiet_options['ignore'],
+        self.ignore = self.gui.add_textentry_to_line(line, self.main.quiet_options['ignore'],
                                                     width=TXTW)
         self.gui.end_line(line)
 
@@ -625,9 +641,9 @@ class QuietOptions:
 
         self.gui.add_buttons([("&Terug", self.gui.reject), ("&Klaar", self.gui.accept)])
 
-        if self.parent.dest_from_input:
-            self.gui.set_radiobutton_value(self.single, True)
-            self.gui.set_textentry_value(self.fname, self.parent.dest_from_input)
+        if self.main.dest_from_input:
+            self.gui.set_radiobutton_value(self.single, not self.main.multiple_output)
+            self.gui.set_textentry_value(self.fname, self.main.dest_from_input)
 
     def browse(self):
         """callback for selector
@@ -701,6 +717,9 @@ class Results:
         self.parent = parent
         self.common = common_path
         breedte = 50 if self.parent.mode == Mode.single.value else 150
+        if parent.dest_from_input:
+            self.kopie()
+            return
         self.gui = gui.ResultsGui(self, parent.gui, parent.resulttitel, breedte)
         self.results = []
         label_txt = (f"{self.parent.do_checks.rpt[0]}"
@@ -743,11 +762,29 @@ class Results:
     def kopie(self):
         """callback for button 'Copy to file'
         """
-        ok = gui.show_dialog(QuietOptions(self).gui)
-        if not ok:
-            return
-        if self.parent.newquietoptions['single_file']:
-            fname = self.parent.get_output_filename(self.parent.newquietoptions['fname'])
+        if self.parent.dest_from_input:
+            to_multiple_files = self.parent.multiple_output
+            fname_pattern = self.parent.dest_from_input
+        else:
+            ok = gui.show_dialog(QuietOptions(self, self.parent).gui)
+            if not ok:
+                return
+            to_multiple_files = not self.parent.newquietoptions['single_file']
+            if to_multiple_files:
+                fname_pattern = self.parent.newquietoptions['pattern']
+            else:
+                fname_pattern = self.parent.newquietoptions['fname']
+        if to_multiple_files:
+            for name, data in self.parent.do_checks.results.items():
+                fname = self.parent.get_output_filename(fname_pattern, name)
+                pathlib.Path(fname).parent.mkdir(exist_ok=True, parents=True)
+                with open(fname, 'w') as f_out:
+                    print(f'results for {name}', file=f_out)
+                    print('', file=f_out)
+                    print(data, file=f_out)
+            msgstart = 'Last o'
+        else:
+            fname = self.parent.get_output_filename(fname_pattern)
             with open(fname, "w") as f_out:
                 first_file = True
                 for name, data in self.parent.do_checks.results.items():
@@ -759,16 +796,10 @@ class Results:
                     print('', file=f_out)
                     print(data, file=f_out)
             msgstart = 'O'
+        if self.parent.dest_from_input:
+            print(f'{msgstart}utput saved as {fname}')
         else:
-            for name, data in self.parent.do_checks.results.items():
-                fname = self.parent.get_output_filename(
-                    self.parent.newquietoptions['pattern'], name)
-                with open(fname, 'w') as f_out:
-                    print(f'results for {name}', file=f_out)
-                    print('', file=f_out)
-                    print(data, file=f_out)
-            msgstart = 'Last o'
-        gui.show_message(self.gui, self.parent.title, f'{msgstart}utput saved as {fname}')
+            gui.show_message(self.gui, self.parent.title, f'{msgstart}utput saved as {fname}')
 
     def help(self):
         """suggest workflow
