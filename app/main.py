@@ -111,11 +111,14 @@ class LinterApp:
         if self.mode != Mode.single.value:
             self.vraag_filter = self.gui.add_checkbox_line(
                 'Use global whitelist/blacklist', toggle=True,
-                buttondef=('Configure', self.configure_filter ))[0]
+                buttondef=('Configure', self.configure_filter))[0]
         if self.mode == Mode.standard.value:
-            self.p['fromrepo'] = self.repo_only
+            self.p['fromrepo'] = bool(self.repofiles_only or self.repotests_only)
             self.vraag_repo = self.gui.add_checkbox_line(
                 'Check repository files only (also does subdirectories)', self.p['fromrepo'])[0]
+            self.do_testfiles = self.gui.add_checkbox_line(
+                'check testscripts instead of program files', bool(self.repotests_only),
+                margin=True)[0]
         if self.mode != Mode.single.value or os.path.isdir(self.p['filelist'][0]):
             txt = "van geselecteerde directories " if self.mode == Mode.multi.value else ''
             self.vraag_subs = self.gui.add_checkbox_line(
@@ -172,10 +175,12 @@ class LinterApp:
         # kan dit^ niet gewoon self.quiet_optons['pattern'] worden?
         self.skip_screen = args.s
         self.checking_type = args.m
-        self.repo_only = False
-        if args.r:
-            self.repo_only = True
-            args.d = settings.get_project_dir(pathlib.Path.cwd().name if args.r == '.' else args.r)
+        self.repofiles_only = args.r
+        self.repotests_only = args.t
+        repocheck = args.r or args.t
+        if repocheck:
+            args.d = (settings.get_project_dir(pathlib.Path.cwd().name if repocheck == '.'
+                                               else repocheck))
 
         for x in Mode:
             test = args.__getattribute__(x.value)
@@ -289,6 +294,10 @@ class LinterApp:
         if not self.do_checks.filenames:
             self.gui.meld_info("Geen (lintbare) bestanden gevonden")
             return
+        if self.repofiles_only:
+            self.do_checks.p['mode'] = 'permissive'
+        elif self.repotests_only:
+            self.do_checks.p['mode'] = 'testing'
         self.gui.execute_action()
         if self.gui.get_checkbox_value(self.vraag_quiet):
             self.multiple_output = not self.gui.get_checkbox_value(self.vraag_quiet_single)
@@ -308,6 +317,7 @@ class LinterApp:
         if self.mode == Mode.standard.value:
             mld = mld or self.checkpath(self.gui.get_combobox_textvalue(self.vraag_dir))
             mld = mld or self.checkrepo(self.gui.get_checkbox_value(self.vraag_repo),
+                                        self.gui.get_checkbox_value(self.do_testfiles),
                                         self.gui.get_combobox_textvalue(self.vraag_dir))
         if (self.mode != Mode.single.value or os.path.isdir(self.p['filelist'][0])) and not mld:
             subdirs = self.gui.get_checkbox_value(self.vraag_subs)
@@ -384,7 +394,7 @@ class LinterApp:
             mld = 'Please configure all options for quiet mode'
         return mld
 
-    def checkrepo(self, is_checked, path):
+    def checkrepo(self, is_checked, do_tests, path):
         """check setting for "only do tracked files"
         """
         self.p['fromrepo'] = is_checked
@@ -405,8 +415,13 @@ class LinterApp:
                                     check=False).stdout
             # self.p['pad'] = ''
             # self.p['filelist'] = []
-            filelist = [repo_loc / name for name in str(result, encoding='utf-8').split('\n')
-                        if name]  # is dit een zinnige toevoeging?
+            if do_tests:
+                filelist = [repo_loc / name for name in str(result, encoding='utf-8').split('\n')
+                            if name.startswith(('test', 'unittest'))]
+            else:
+                filelist = [repo_loc / name for name in str(result, encoding='utf-8').split('\n')
+                            if name and (not name.startswith(('test', 'unittest'))
+                                         and 'migrations/' not in name)]
             self.p["filelist"] = [str(x) for x in filelist if is_lintable(x)]
         return mld
 
@@ -574,7 +589,7 @@ class FilterOptions:
         self.skipfiles = self.gui.add_textentry_line(
             "File names:", SEP.join(self.parent.blacklist['exclude_files']))
         self.gui.add_title_line("")
-        self.gui.add_title_line( "Whitelist (only lint):")
+        self.gui.add_title_line("Whitelist (only lint):")
         self.do_exts = self.gui.add_textentry_line(
             "File extensions:", SEP.join(self.parent.blacklist['include_exts']))
         self.do_bangs = self.gui.add_textentry_line(
@@ -626,13 +641,13 @@ class QuietOptions:
         checked = self.main.quiet_options['dest'] == Mode.multi.name
         self.multi = self.gui.add_radiobutton_to_line(line, 'Multiple files like:', checked)
         self.pattern = self.gui.add_textentry_to_line(line, self.main.quiet_options['pattern'],
-                                                    width=TXTW + 100)
+                                                      width=TXTW + 100)
         self.gui.end_line(line)
 
         line = self.gui.start_line()
         self.gui.add_text_to_line(line, '<ignore> part of filename:', before=26)
         self.ignore = self.gui.add_textentry_to_line(line, self.main.quiet_options['ignore'],
-                                                    width=TXTW)
+                                                     width=TXTW)
         self.gui.end_line(line)
 
         line = self.gui.start_line()

@@ -33,7 +33,13 @@ parser.add_argument('-o', '--output-file', dest='o', metavar='NAME',
 parser.add_argument('-M', '--multiple-output-files', dest='mo', action='store_true',
                     help='send output to multiple files (default: false)')
 parser.add_argument('-r', '--repo-files-only', dest='r', metavar='NAME',
-                    help='check only tracked files for specified repository')
+                    help='check only tracked files (not testscripts) for specified repository')
+parser.add_argument('-t', '--repo-tests-only', dest='t', metavar='NAME',
+                    help='check only tracked testscripts for specified repository')
 parser.add_argument('-s', '--skip-screen', dest='s', action='store_true',
                     help='skip initial screen and use default options')
-LinterApp(args=parser.parse_args())
+args=parser.parse_args()
+if args.r and args.t:
+    print('repofiles-only (-r) and repotests-only (-t) are mutually exclusive')
+else:
+    LinterApp(args)

@@ -42,7 +42,7 @@ class Linter:
         self.filenames = []
         self.dirnames = set()
         if self.p['fromrepo']:
-            specs.append(f" from repo manifest in {self.p['pad']}")
+            specs.append(f" in repo at {self.p['pad']}")
             self.get_from_repo()
         else:
             if self.p['pad']:

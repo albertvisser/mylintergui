@@ -63,12 +63,13 @@ class TestLinter:
         assert testobj.p['pad'] == 'yyy'
         assert testobj.p['fromrepo']
         assert testobj.ok
-        assert testobj.rpt == ["Gecontroleerd met 'z' from repo manifest in yyy"]
+        assert testobj.rpt == ["Gecontroleerd met 'z' in repo at yyy"]
         assert testobj.filenames == []
         assert testobj.dirnames == set()
         assert testobj.results == {}
-        assert testobj.specs == ["Gecontroleerd met 'z'", ' from repo manifest in yyy']
+        assert testobj.specs == ["Gecontroleerd met 'z'", ' in repo at yyy']
         assert capsys.readouterr().out == "called Linter.get_from_repo\n"
+        testobj.p['fromrepo'] = ''
 
         testobj = testee.Linter(pad='xxx', linter='z')
         assert testobj.ok

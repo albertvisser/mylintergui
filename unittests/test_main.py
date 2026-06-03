@@ -187,7 +187,8 @@ class TestLinterApp:
         testobj.linter_from_input = ''
         testobj.dest_from_input = 'Outputfile'
         testobj.multiple_output = True
-        testobj.repo_only = 'Yes'
+        testobj.repofiles_only = 'Yes'
+        testobj.repotests_only = 'Yes'
         testobj.setup_screen()
         assert testobj.check_options == 'Type of check:'
         assert testobj.linters == 'Check using:'
@@ -232,7 +233,7 @@ class TestLinterApp:
         assert testobj.linters == 'Check using:'
         assert testobj.vraag_dir == 'In directory:'
         assert testobj.vraag_repo == 'Check repository files only (also does subdirectories)'
-        assert testobj.p['fromrepo'] == 'Yes'
+        assert testobj.p['fromrepo'] == True
         assert testobj.vraag_subs == 'ook subdirectories doorzoeken'
         assert testobj.vraag_links == 'symlinks volgen - max. diepte (-1 is onbeperkt):'
         assert testobj.vraag_diepte == (-1, 5)
@@ -252,7 +253,9 @@ class TestLinterApp:
                 " ('Use global whitelist/blacklist',)"
                 f" {{'toggle': True, 'buttondef': ('Configure', {testobj.configure_filter})}}\n"
                 "called LinterGui.add_checkbox_line with args"
-                " ('Check repository files only (also does subdirectories)', 'Yes') {}\n"
+                " ('Check repository files only (also does subdirectories)', True) {}\n"
+                "called LinterGui.add_checkbox_line with args"
+                " ('check testscripts instead of program files', True) {'margin': True}\n"
                 "called LinterGui.add_checkbox_line with args"
                 " ('ook subdirectories doorzoeken', False) {}\n"
                 "called LinterGui.add_checkbox_line with args"
@@ -439,44 +442,49 @@ class TestLinterApp:
         monkeypatch.setattr(testee.settings, 'get_project_dir', mock_get)
         testobj = self.setup_testobj(monkeypatch, capsys)
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', mo=False, r=None, f=None, d=None, l=None)
+                                     m='mode', mo=False, r=None, t=None, f=None, d=None, l=None)
         assert testobj.set_mode(args) == ""
         assert testobj.linter_from_input == 'linter'
         assert testobj.dest_from_input == 'output_dest'
         assert not testobj.multiple_output
         assert testobj.skip_screen == 'skip_screen_switch'
         assert testobj.checking_type == 'mode'
-        assert not testobj.repo_only
+        assert not testobj.repofiles_only
+        assert not testobj.repotests_only
         assert capsys.readouterr().out == ""
 
         args = types.SimpleNamespace(c=None, o=None, s=None,
-                                     m=None, mo=False, r='reponame', f=None, d=None, l=None)
+                                     m=None, mo=False, r='reponame', t=None, f=None, d=None, l=None)
         assert testobj.set_mode(args) == "reponame"
         assert testobj.linter_from_input is None
         assert testobj.dest_from_input is None
         assert testobj.skip_screen is None
         assert testobj.checking_type is None
-        assert testobj.repo_only
+        assert testobj.repofiles_only == 'reponame'
+        assert not testobj.repotests_only
         assert capsys.readouterr().out == "called settings.get_project_dir with arg 'reponame\n"
 
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', mo=True, f='filename', r=None, d=None, l=None)
+                                     m='mode', mo=True, f='filename', r=None, t=None, d=None, l=None)
         assert testobj.set_mode(args) == "filename"
         assert testobj.dest_from_input == 'output_dest'
         assert testobj.multiple_output
-        assert not testobj.repo_only
+        assert not testobj.repofiles_only
+        assert not testobj.repotests_only
         assert capsys.readouterr().out == ""
 
         args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', mo=False, d='dirname', f=None, r=None, l=None)
+                                     m='mode', mo=False, d='dirname', f=None, r=None, t=None, l=None)
         assert testobj.set_mode(args) == "dirname"
-        assert not testobj.repo_only
+        assert not testobj.repofiles_only
+        assert not testobj.repotests_only
         assert capsys.readouterr().out == ""
 
-        args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch',
-                                     m='mode', mo=False, l='listfilename', f=None, d=None, r=None)
+        args = types.SimpleNamespace(c='linter', o='output_dest', s='skip_screen_switch', m='mode',
+                                     mo=False, l='listfilename', f=None, d=None, r=None, t=None)
         assert testobj.set_mode(args) == "listfilename"
-        assert not testobj.repo_only
+        assert not testobj.repofiles_only
+        assert not testobj.repotests_only
         assert capsys.readouterr().out == ""
 
     def test_set_parameters(self, monkeypatch, capsys):
@@ -664,6 +672,7 @@ class TestLinterApp:
             "called path.open with arg 'blacklistfile' 'w'\n"
             f"called json.dump with args 'blacklistdata' '{blacklistfile}' {{'indent': 4}}\n")
 
+    # 298, 300
     def test_doe(self, monkeypatch, capsys, tmp_path):
         """unittest for LinterApp.doe
         """
@@ -691,6 +700,7 @@ class TestLinterApp:
             print('called Linter.__init__ with args', p)
             self.ok = True
             self.filenames = [target]
+            self.p = p
         def mock_determine():
             print('called LinterApp.mock_determine_items_to_skip')
             return True
@@ -740,6 +750,8 @@ class TestLinterApp:
         testobj.gui.execute_action = mock_execute
         testobj.schrijfini = mock_schrijf
         testobj.determine_items_to_skip = mock_determine
+        testobj.repotests_only = False
+        testobj.repofiles_only = False
         monkeypatch.setattr(testee.Linter, '__init__', mock_init)
         monkeypatch.setattr(testee.Results, '__init__', mock_init_results)
         testobj.doe()
@@ -862,6 +874,8 @@ class TestLinterApp:
             f"called Results.__init__ with args ({testobj}, 'common part')\n")
         # 296-299
         testobj.dest_from_input = ''
+        testobj.repofiles_only = True
+        testobj.do_checks.p = {}
         testobj.doe()
         assert isinstance(testobj.do_checks, testee.Linter)
         assert testobj.do_checks.ok
@@ -869,6 +883,7 @@ class TestLinterApp:
         assert testobj.p['filelist'] == [target, target.parent]
         assert not testobj.multiple_output
         assert testobj.dest_from_input == '<fname>'  # '<pattern>'
+        assert testobj.do_checks.p['mode'] == 'permissive'
         assert capsys.readouterr().out == (
             "called LinterApp.check_screen_input\n"
             f"called LinterApp.schrijfini with arg '{target.parent}'\n"
@@ -883,6 +898,8 @@ class TestLinterApp:
         # 297
         testobj.gui.get_checkbox_value = mock_get_2
         testobj.dest_from_input = ''
+        testobj.repofiles_only = False
+        testobj.repotests_only = True
         testobj.doe()
         assert isinstance(testobj.do_checks, testee.Linter)
         assert testobj.do_checks.ok
@@ -890,6 +907,7 @@ class TestLinterApp:
         assert testobj.p['filelist'] == [target, target.parent]
         assert testobj.multiple_output
         assert testobj.dest_from_input == '<pattern>'
+        assert testobj.do_checks.p['mode'] == 'testing'
         assert capsys.readouterr().out == (
             "called LinterApp.check_screen_input\n"
             f"called LinterApp.schrijfini with arg '{target.parent}'\n"
@@ -1014,6 +1032,7 @@ class TestLinterApp:
         testobj.linters = 'linters'
         testobj.vraag_dir = 'dir'
         testobj.vraag_repo = 'repo'
+        testobj.do_testfiles = 'do_testfiles'
         testobj.gui.get_radiogroup_checked = mock_check_radio
         testobj.check_type = mock_check_type
         testobj.gui.get_combobox_textvalue = mock_check_combo
@@ -1030,8 +1049,9 @@ class TestLinterApp:
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
             "called LinterApp.checkpath with args ('combobox',)\n"
             "called Gui.get_checkbox_value with args ('repo',)\n"
+            "called Gui.get_checkbox_value with args ('do_testfiles',)\n"
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
-            "called LinterApp.checkrepo with args ('checkbox', 'combobox')\n")
+            "called LinterApp.checkrepo with args ('checkbox', 'checkbox', 'combobox')\n")
 
     def test_screen_input_check_quiet(self, monkeypatch, capsys, tmp_path):
         """unittest for LinterApp.check_screen_input
@@ -1083,6 +1103,7 @@ class TestLinterApp:
         testobj.linters = 'linters'
         testobj.vraag_dir = 'dir'
         testobj.vraag_repo = 'repo'
+        testobj.do_testfiles = 'do_testfiles'
         testobj.vraag_subs = 'subs'
         testobj.vraag_links = 'links'
         testobj.vraag_diepte = 'depth'
@@ -1161,8 +1182,9 @@ class TestLinterApp:
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
             "called LinterApp.checkpath with args ('combobox',)\n"
             "called Gui.get_checkbox_value with args ('repo',)\n"
+            "called Gui.get_checkbox_value with args ('do_testfiles',)\n"
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
-            "called LinterApp.checkrepo with args ('checkbox', 'combobox')\n"
+            "called LinterApp.checkrepo with args ('checkbox', 'checkbox', 'combobox')\n"
             "called Gui.get_checkbox_value with args ('subs',)\n"
             "called Gui.get_checkbox_value with args ('links',)\n"
             "called Gui.get_spinbox_value with args ('depth',)\n"
@@ -1181,8 +1203,9 @@ class TestLinterApp:
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
             "called LinterApp.checkpath with args ('combobox',)\n"
             "called Gui.get_checkbox_value with args ('repo',)\n"
+            "called Gui.get_checkbox_value with args ('do_testfiles',)\n"
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
-            "called LinterApp.checkrepo with args ('checkbox', 'combobox')\n"
+            "called LinterApp.checkrepo with args ('checkbox', 'checkbox', 'combobox')\n"
             "called Gui.get_checkbox_value with args ('subs',)\n"
             "called Gui.get_checkbox_value with args ('links',)\n"
             "called Gui.get_spinbox_value with args ('depth',)\n"
@@ -1201,8 +1224,9 @@ class TestLinterApp:
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
             "called LinterApp.checkpath with args ('combobox',)\n"
             "called Gui.get_checkbox_value with args ('repo',)\n"
+            "called Gui.get_checkbox_value with args ('do_testfiles',)\n"
             "called Gui.get_combobox_textvalue with args ('dir',)\n"
-            "called LinterApp.checkrepo with args ('checkbox', 'combobox')\n"
+            "called LinterApp.checkrepo with args ('checkbox', 'checkbox', 'combobox')\n"
             "called Gui.get_checkbox_value with args ('subs',)\n"
             "called Gui.get_checkbox_value with args ('links',)\n"
             "called Gui.get_spinbox_value with args ('depth',)\n"
@@ -1302,12 +1326,13 @@ class TestLinterApp:
         testobj.quiet_options['pattern'] = 'yyy'
         assert testobj.check_quiet_options() == "Please configure all options for quiet mode"
 
+    # 419
     def test_checkrepo(self, monkeypatch, capsys, tmp_path):
         """unittest for LinterApp.checkrepo
         """
         def mock_run(*args, **kwargs):
             print('called subprocess.run with args', args, kwargs)
-            return types.SimpleNamespace(stdout=b'xxxx\nyyyy\nzzzz\n')
+            return types.SimpleNamespace(stdout=b'xxxx\nyyyy\ntest_xx\ntest_yy\nzzzz\n')
         def mock_is_lintable(arg):
             print(f"called is_lintable with arg '{arg}'")
             return not arg.name == 'yyyy'
@@ -1316,25 +1341,25 @@ class TestLinterApp:
         monkeypatch.setattr(testee.subprocess, 'run', mock_run)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.p = {}
-        assert testobj.checkrepo(False, 'path/to/repo') == ""
+        assert testobj.checkrepo(False, False, 'path/to/repo') == ""
         assert not testobj.p["fromrepo"]
         assert capsys.readouterr().out == ""
 
-        assert testobj.checkrepo(True, 'no') == (
+        assert testobj.checkrepo(True, False, 'no') == (
             "De opgegeven repository is aangemerkt als do-not-lint")
         assert testobj.p["fromrepo"]
         assert capsys.readouterr().out == ""
 
         repoloc = tmp_path / 'repo'
         repoloc.mkdir()
-        assert testobj.checkrepo(True, repoloc) == (
+        assert testobj.checkrepo(True, False, repoloc) == (
             "De opgegeven directory is geen (hg of git) repository")
         assert testobj.p["fromrepo"]
         assert capsys.readouterr().out == ""
 
         testobj.p['filelist'] = []
         (repoloc / '.hg').mkdir()
-        assert testobj.checkrepo(True, repoloc) == ""
+        assert testobj.checkrepo(True, False, repoloc) == ""
         assert testobj.p["fromrepo"]
         assert testobj.p['filelist'] == [f"{repoloc / 'xxxx'}", f"{repoloc / 'zzzz'}"]
         assert capsys.readouterr().out == (
@@ -1345,7 +1370,7 @@ class TestLinterApp:
             f"called is_lintable with arg '{repoloc}/zzzz'\n")
         testobj.p['filelist'] = []
         (repoloc / '.git').mkdir()
-        assert testobj.checkrepo(True, repoloc) == ""
+        assert testobj.checkrepo(True, False, repoloc) == ""
         assert testobj.p["fromrepo"]
         assert testobj.p['filelist'] == [f"{repoloc / 'xxxx'}", f"{repoloc / 'zzzz'}"]
         assert capsys.readouterr().out == (
@@ -1354,6 +1379,14 @@ class TestLinterApp:
             f"called is_lintable with arg '{repoloc}/xxxx'\n"
             f"called is_lintable with arg '{repoloc}/yyyy'\n"
             f"called is_lintable with arg '{repoloc}/zzzz'\n")
+        assert testobj.checkrepo(True, True, repoloc) == ""
+        assert testobj.p["fromrepo"]
+        assert testobj.p['filelist'] == [f"{repoloc / 'test_xx'}", f"{repoloc / 'test_yy'}"]
+        assert capsys.readouterr().out == (
+            f"called subprocess.run with args (['git', 'ls-files'],) {{'cwd': '{repoloc}',"
+            " 'stdout': -1, 'check': False}\n"
+            f"called is_lintable with arg '{repoloc}/test_xx'\n"
+            f"called is_lintable with arg '{repoloc}/test_yy'\n")
 
     def test_configure_quiet(self, monkeypatch, capsys):
         """unittest for LinterApp.configure_quiet
@@ -1445,7 +1478,6 @@ class TestLinterApp:
         """unittest for LinterApp.configure_linter
         """
         def mock_check(*args):
-            nonlocal counter
             print('called LinterGui.get_radiogroup_checked with args', args)
             return ''
         counter = 0
@@ -1870,7 +1902,7 @@ class TestFilterOptions:
                                             'exclude_exts': 'skipexts',
                                             'exclude_files': 'skipfiles',
                                             'include_exts': 'do_exts',
-                                            'include_shebang' :'do_bangs'}
+                                            'include_shebang': 'do_bangs'}
         assert capsys.readouterr().out == (
                 "called FilterOptions.get_text_from_gui with arg skipdirs\n"
                 "called FilterOptions.get_text_from_gui with arg skipexts\n"
