@@ -233,7 +233,7 @@ class TestLinterApp:
         assert testobj.linters == 'Check using:'
         assert testobj.vraag_dir == 'In directory:'
         assert testobj.vraag_repo == 'Check repository files only (also does subdirectories)'
-        assert testobj.p['fromrepo'] == True
+        assert testobj.p['fromrepo']
         assert testobj.vraag_subs == 'ook subdirectories doorzoeken'
         assert testobj.vraag_links == 'symlinks volgen - max. diepte (-1 is onbeperkt):'
         assert testobj.vraag_diepte == (-1, 5)

@@ -235,9 +235,7 @@ class TestLinterGui:
         assert capsys.readouterr().out == "called Signal.__init__\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.grid = mockqtw.MockGridLayout()
-        button = mockqtw.MockPushButton()
-        assert capsys.readouterr().out == ("called Grid.__init__\n"
-                                           "called PushButton.__init__ with args () {}\n")
+        assert capsys.readouterr().out == "called Grid.__init__\n"
         testobj.row = 1
         result = testobj.add_combobox_row('label text', ['item', 'list'])
         assert isinstance(result, testee.qtw.QComboBox)
@@ -576,7 +574,6 @@ class TestFilterOptionsGui:
         monkeypatch.setattr(testee.qtw.QDialog, 'setLayout', mockqtw.MockDialog.setLayout)
         monkeypatch.setattr(testee.qtw, 'QVBoxLayout', mockqtw.MockVBoxLayout)
         monkeypatch.setattr(testee.qtw, 'QGridLayout', mockqtw.MockGridLayout)
-        master = 'master'
         parent = types.SimpleNamespace(appicon='icon')
         testobj = testee.FilterOptionsGui('master', parent, 'title')
         assert testobj.master == 'master'
@@ -709,7 +706,6 @@ class TestQuietOptionsGui:
         monkeypatch.setattr(testee.qtw.QDialog, 'setWindowIcon', mockqtw.MockDialog.setWindowIcon)
         monkeypatch.setattr(testee.qtw.QDialog, 'setLayout', mockqtw.MockDialog.setLayout)
         monkeypatch.setattr(testee.qtw, 'QVBoxLayout', mockqtw.MockVBoxLayout)
-        master = 'master'
         parent = types.SimpleNamespace(appicon='icon')
         testobj = testee.QuietOptionsGui('master', parent, 'title')
         assert testobj.parent == parent
@@ -919,7 +915,6 @@ class TestSelectNamesGui:
         monkeypatch.setattr(testee.qtw.QDialog, 'setWindowIcon', mockqtw.MockDialog.setWindowIcon)
         monkeypatch.setattr(testee.qtw.QDialog, 'setLayout', mockqtw.MockDialog.setLayout)
         monkeypatch.setattr(testee.qtw, 'QVBoxLayout', mockqtw.MockVBoxLayout)
-        master = 'master'
         parent = types.SimpleNamespace(appicon='icon')
         testobj = testee.SelectNamesGui('master', parent, 'title')
         assert testobj.parent == parent
@@ -1123,7 +1118,6 @@ class TestResultsGui:
         monkeypatch.setattr(testee.qtw.QDialog, 'setLayout', mockqtw.MockDialog.setLayout)
         monkeypatch.setattr(testee.qtw.QDialog, 'resize', mockqtw.MockDialog.resize)
         monkeypatch.setattr(testee.qtw, 'QVBoxLayout', mockqtw.MockVBoxLayout)
-        master = 'master'
         parent = types.SimpleNamespace(appicon='icon')
         testobj = testee.ResultsGui('master', parent, 'title', 26)
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
