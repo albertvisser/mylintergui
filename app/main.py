@@ -130,10 +130,10 @@ class LinterApp:
             self.ask_skipfiles = self.gui.add_checkbox_line(
                 "selecteer bestanden om over te slaan")[0]
         self.vraag_quiet = self.gui.add_checkbox_line(
-                'Output to file(s) directly', toggle=bool(self.dest_from_input),
-                buttondef=('Configure', self.configure_quiet))[0]
+            'Output to file(s) directly', toggle=bool(self.dest_from_input),
+            buttondef=('Configure', self.configure_quiet))[0]
         self.vraag_quiet_single = self.gui.add_checkbox_line(
-                'Single file', toggle=not self.multiple_output, margin=True)[0]
+            'Single file', toggle=not self.multiple_output, margin=True)[0]
         self.gui.add_buttons([('&Uitvoeren', self.doe), ('&Einde', self.gui.close)])
         self.gui.finalize_display(self.linters)
 
@@ -272,7 +272,7 @@ class LinterApp:
 
     def doe(self):
         """Zoekactie uitvoeren en resultaatscherm tonen"""
-        if mld := self.check_screen_input():   # TODO: is this needed when we skip the screen?
+        if mld := self.check_screen_input():
             self.gui.meld_fout(mld)
             return
         if not self.skip_screen:
@@ -634,7 +634,7 @@ class QuietOptions:
         self.single = self.gui.add_radiobutton_to_line(line, 'Single file:', checked)
         self.fname = self.gui.add_textentry_to_line(line, self.main.quiet_options['fname'],
                                                     width=TXTW)
-        self.gui.add_button_to_line(line, 'Select', self.gui.browse)
+        self.gui.add_button_to_line(line, 'Select', self.browse)
         self.gui.end_line(line)
 
         line = self.gui.start_line()
@@ -663,7 +663,12 @@ class QuietOptions:
     def browse(self):
         """callback for selector
         """
-        # TODO
+        dirname = self.main.quiet_options['fname'].replace(
+            '<date>', datetime.datetime.now().strftime('%y%m%d%H%M%S')).replace(
+                '<linter>', self.main.gui.get_radiogroup_checked(self.main.linters))
+        ok, filename = gui.get_filename(self.gui, "DocTree - save file as:", dirname)
+        if ok:
+            self.gui.set_textentry_value(self.fname, filename)
 
     def confirm(self):
         """transfer chosen options to parent"""

@@ -29,6 +29,13 @@ def show_message(parent, title, message):
     qtw.QMessageBox.information(parent, title, message)
 
 
+def get_filename(win, title, start):
+    "routine for selection of filename"
+    filename = qtw.QFileDialog.getSaveFileName(win, title, start)
+    ok = bool(filename[0])
+    return ok, filename[0]
+
+
 class LinterGui(qtw.QWidget):
     """Hoofdscherm van de applicatie
 
@@ -358,11 +365,6 @@ class QuietOptionsGui(qtw.QDialog):
             hbox.addWidget(btn)
         hbox.addStretch()
         self.vbox.addLayout(hbox)
-
-    def browse(self):
-        """callback for selector
-        """
-        # TODO
 
     def accept(self):
         """transfer chosen options to parent"""

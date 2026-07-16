@@ -57,12 +57,18 @@ class MockFinder:
 def _test_waiting_cursor(monkeypatch, capsys):
     """unittest for qtgui.waiting_cursor
     """
-    @testee.waiting_cursor
-    def wrapped(arg):
-        print('called wrapped function with arg', arg)
-    assert testee.waiting_cursor(wrapped) == "expected_result"
-    assert capsys.readouterr().out == ("")
     # wordt meegetest met LinterGui.execute_action
+    # @testee.waiting_cursor
+    # def wrapped(arg):
+    #     print('called wrapped function with arg', arg)
+    # assert testee.waiting_cursor(wrapped) == "expected_result"
+    # assert capsys.readouterr().out == ("")
+    def _test_wrap_operation(self, monkeypatch, capsys):
+        """unittest for .wrap_operation (de eigenlijke decorator functionaliteit)
+        """
+        testobj = self.setup_testobj(monkeypatch, capsys)
+        assert testobj.wrap_operation() == "expected_result"
+        assert capsys.readouterr().out == ("")
 
 
 def test_show_dialog(monkeypatch, capsys):
@@ -91,13 +97,13 @@ def test_show_message(monkeypatch, capsys):
             "called MessageBox.information with args `parent` `title` `message`\n")
 
 
-# waar komt deze vandaan?
-    def _test_wrap_operation(self, monkeypatch, capsys):
-        """unittest for .wrap_operation
-        """
-        testobj = self.setup_testobj(monkeypatch, capsys)
-        assert testobj.wrap_operation() == "expected_result"
-        assert capsys.readouterr().out == ("")
+def test_get_filename(monkeypatch, capsys):
+    """unittest for qtgui.get_filename
+    """
+    monkeypatch.setattr(testee.qtw, 'QFileDialog', mockqtw.MockFileDialog)
+    testee.get_filename('parent', 'title', 'message')
+    assert capsys.readouterr().out == (
+            "called FileDialog.getSaveFileName with args parent ('title', 'message') {}\n")
 
 
 class TestLinterGui:

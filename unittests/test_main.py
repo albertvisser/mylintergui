@@ -3,7 +3,7 @@
 import types
 import pytest
 from app import main as testee
-
+FIXDATE = testee.datetime.datetime(2000, 1, 1)
 
 class MockLinterGui:
     "stub for gui.LinterGui"
@@ -55,12 +55,19 @@ class MockLinterGui:
     def go(self):
         print('called LinterGui.go')
 
+    def set_textentry_value(self, *args):
+        print('called LinterGui.set_textentry_value with args', args)
+
     def set_checkbox_value(self, *args):
         print('called LinterGui.set_checkbox_value with args', args)
 
     def get_checkbox_value(self, *args):
         print('called LinterGui.get_checkbox_value with args', args)
         return False
+
+    def get_radiogroup_checked(self, *args):
+        print('called LinterGui.get_radiogroup_checked with args', args)
+        return 'checked'
 
 
 class TestLinterApp:
@@ -1969,8 +1976,6 @@ class TestQuietOptions:
                 print('called QuietOptionsGui.set_radiobutton_value with args', args)
             def set_textentry_value(self, *args):
                 print('called QuietOptionsGui.set_textentry_value with args', args)
-            def browse(self):
-                "stub"
             def accept(self):
                 "stub"
             def reject(self):
@@ -1999,7 +2004,7 @@ class TestQuietOptions:
             "called QuietOptionsGui.add_textentry_to_line with args"
             " ('line', 'xxx') {'width': 200}\n"
             "called QuietOptionsGui.add_button_to_line with args"
-            f" ('line', 'Select', {testobj.gui.browse})\n"
+            f" ('line', 'Select', {testobj.browse})\n"
             "called QuietOptionsGui.end_line with args ('line',)\n"
             "called QuietOptionsGui.start_line with args ()\n"
             "called QuietOptionsGui.add_radiobutton_to_line with args"
@@ -2039,7 +2044,7 @@ class TestQuietOptions:
             "called QuietOptionsGui.add_textentry_to_line with args"
             " ('line', 'xxx') {'width': 200}\n"
             "called QuietOptionsGui.add_button_to_line with args"
-            f" ('line', 'Select', {testobj.gui.browse})\n"
+            f" ('line', 'Select', {testobj.browse})\n"
             "called QuietOptionsGui.end_line with args ('line',)\n"
             "called QuietOptionsGui.start_line with args ()\n"
             "called QuietOptionsGui.add_radiobutton_to_line with args"
@@ -2059,13 +2064,47 @@ class TestQuietOptions:
             "called QuietOptionsGui.add_buttons with args"
             f" ([('&Terug', {testobj.gui.reject}), ('&Klaar', {testobj.gui.accept})],)\n")
 
-    def _test_browse(self, monkeypatch, capsys):
+    def test_browse(self, monkeypatch, capsys):
         """unittest for QuietOptions.browse
         """
+        def mock_get(*args):
+            print('called gui.get_filename with args', args)
+            return False, ''
+        def mock_get_2(*args):
+            print('called gui.get_filename with args', args)
+            return True, 'xxx'
+        class MockDT:
+            def now():
+                print('called datetime.datetime.now')
+                return FIXDATE
+        class MockGui:
+            def __repr__(self):
+                return 'QuietOptionsGui'
+            def set_textentry_value(self, *args):
+                print('called QuietOptionsGui.set_textentry_value with args', args)
+        monkeypatch.setattr(testee.datetime, 'datetime', MockDT)
         testobj = self.setup_testobj(monkeypatch, capsys)
-        assert testobj.browse() == "expected_result"
-        assert capsys.readouterr().out == ("")
-        # nog een TODO, dus ook nog geen testmethode
+        testobj.main = types.SimpleNamespace(quiet_options={'fname': '<linter>-<date>'},
+                                             linters='linter options',
+                                             gui=MockLinterGui())
+        assert capsys.readouterr().out == "called LinterGui.__init__ with args () {}\n"
+        testobj.gui = MockGui()
+        testobj.fname = 'fname'
+        monkeypatch.setattr(testee.gui, 'get_filename', mock_get)
+        testobj.browse()
+        assert capsys.readouterr().out == (
+                "called datetime.datetime.now\n"
+                "called LinterGui.get_radiogroup_checked with args ('linter options',)\n"
+                "called gui.get_filename with args (QuietOptionsGui,"
+                " 'DocTree - save file as:', 'checked-000101000000')\n")
+        monkeypatch.setattr(testee.gui, 'get_filename', mock_get_2)
+        testobj.browse()
+        assert capsys.readouterr().out == (
+                "called datetime.datetime.now\n"
+                "called LinterGui.get_radiogroup_checked with args ('linter options',)\n"
+                "called gui.get_filename with args (QuietOptionsGui,"
+                " 'DocTree - save file as:', 'checked-000101000000')\n"
+                "called QuietOptionsGui.set_textentry_value with args ('fname', 'xxx')\n")
 
     def test_confirm(self, monkeypatch, capsys):
         """unittest for QuietOptions.confirm
@@ -2267,7 +2306,6 @@ class TestResults:
         assert capsys.readouterr().out == 'called Results.__init__ with args ()\n'
         return testobj
 
-
     def test_init(self, monkeypatch, capsys):
         """unittest for Results.__init__
         """
@@ -2452,8 +2490,7 @@ class TestResults:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.gui = 'ResultsGui'
         testobj.parent = types.SimpleNamespace(
-                title='title', gui='LinterGui', get_output_filename=mock_get,
-                dest_from_input = '',
+                title='title', gui='LinterGui', get_output_filename=mock_get, dest_from_input='',
                 newquietoptions={'single_file': True, 'fname': tmp_path / 'outfile'},
                 do_checks=types.SimpleNamespace(results={'x': 'xxxx', 'y': 'yyyy'}))
         testobj.kopie()
