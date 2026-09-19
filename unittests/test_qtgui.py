@@ -145,10 +145,10 @@ class TestLinterGui:
         assert isinstance(testobj.appicon, testee.gui.QIcon)
         assert capsys.readouterr().out == ("called LinterApp.__init__ with args () {}\n"
                                            "called Application.__init__\n"
-                                           "called Widget.__init__\n"
-                                           "called Widget.setWindowTitle with arg `A title`\n"
+                                           "called LinterGui.__init__ with args () {}\n"
+                                           "called LinterGui.setWindowTitle with arg 'A title'\n"
                                            "called Icon.__init__ with arg `icon name`\n"
-                                           "called Widget.setWindowIcon\n")
+                                           "called LinterGui.setWindowIcon with arg QIcon\n")
 
     def test_start_display(self, monkeypatch, capsys):
         """unittest for LinterGui.start_display
@@ -176,17 +176,17 @@ class TestLinterGui:
         assert capsys.readouterr().out == (
                 "called Grid.__init__\n"
                 f"called Label.__init__ with args ('title', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0)\n"
+                "called Grid.addWidget with args Label (1, 0) {}\n"
                 "called ButtonGroup.__init__ with args ()\n"
                 "called HBox.__init__\n"
                 f"called RadioButton.__init__ with args ('xx', {testobj}) {{}}\n"
-                "called ButtonGroup.addButton with arg MockRadioButton\n"
-                "called HBox.addWidget with arg MockRadioButton\n"
+                "called ButtonGroup.addButton with arg RadioButton\n"
+                "called HBox.addWidget with args RadioButton () {}\n"
                 f"called RadioButton.__init__ with args ('yy', {testobj}) {{}}\n"
-                "called ButtonGroup.addButton with arg MockRadioButton\n"
-                "called HBox.addWidget with arg MockRadioButton\n"
-                "called RadioButton.setChecked with arg `True`\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (1, 1, 1, 2)\n")
+                "called ButtonGroup.addButton with arg RadioButton\n"
+                "called HBox.addWidget with args RadioButton () {}\n"
+                "called RadioButton.setChecked with arg True\n"
+                "called Grid.addLayout with args HBox (1, 1, 1, 2)\n")
 
     def test_build_radiobutton_block(self, monkeypatch, capsys):
         """unittest for LinterGui.build_radiobutton_block
@@ -208,27 +208,27 @@ class TestLinterGui:
         assert capsys.readouterr().out == (
                 "called Grid.__init__\n"
                 f"called Label.__init__ with args ('title', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0)\n"
+                "called Grid.addWidget with args Label (1, 0) {}\n"
                 "called ButtonGroup.__init__ with args ()\n"
                 "called HBox.__init__\n"
                 f"called RadioButton.__init__ with args ('Xx', {testobj}) {{}}\n"
-                "called ButtonGroup.addButton with arg MockRadioButton\n"
-                "called HBox.addWidget with arg MockRadioButton\n"
+                "called ButtonGroup.addButton with arg RadioButton\n"
+                "called HBox.addWidget with args RadioButton () {}\n"
                 f"called PushButton.__init__ with args ('Configure', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({testobj.master.configure_linter},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (1, 1)\n"
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called Grid.addLayout with args HBox (1, 1)\n"
                 "called HBox.__init__\n"
                 f"called RadioButton.__init__ with args ('Yy', {testobj}) {{}}\n"
-                "called ButtonGroup.addButton with arg MockRadioButton\n"
-                "called HBox.addWidget with arg MockRadioButton\n"
-                "called RadioButton.setChecked with arg `True`\n"
+                "called ButtonGroup.addButton with arg RadioButton\n"
+                "called HBox.addWidget with args RadioButton () {}\n"
+                "called RadioButton.setChecked with arg True\n"
                 f"called PushButton.__init__ with args ('Configure', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({testobj.master.configure_linter},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (2, 1)\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called Grid.addLayout with args HBox (2, 1)\n")
 
     def test_add_combobox_row(self, monkeypatch, capsys):
         """unittest for LinterGui.add_combobox_row
@@ -248,20 +248,20 @@ class TestLinterGui:
         assert testobj.row == 2
         assert capsys.readouterr().out == (
             "called Label.__init__ with args ('label text',)\n"
-            f"called Grid.addWidget with arg MockLabel at ({testobj.row}, 0)\n"
+            f"called Grid.addWidget with args Label ({testobj.row}, 0) {{}}\n"
             "called ComboBox.__init__\n"
             "called ComboBox.insertItems with args (0, ['item', 'list'])\n"
             "called ComboBox.setEditable with arg `True`\n"
             "called ComboBox.clearEditText\n"
             "called ComboBox.setCompleter with arg None\n"
-            f"called Grid.addWidget with arg MockComboBox at ({testobj.row}, 1)\n")
+            f"called Grid.addWidget with args ComboBox ({testobj.row}, 1) {{}}\n")
         result = testobj.add_combobox_row('label text', ['item', 'list'], 'start', 100, 'callback',
                                           ['button', 'callback'])
         assert isinstance(result, testee.qtw.QComboBox)
         assert testobj.row == 3
         assert capsys.readouterr().out == (
             "called Label.__init__ with args ('label text',)\n"
-            f"called Grid.addWidget with arg MockLabel at ({testobj.row}, 0)\n"
+            f"called Grid.addWidget with args Label ({testobj.row}, 0) {{}}\n"
             "called ComboBox.__init__\n"
             "called ComboBox.setMaximumWidth with arg `100`\n"
             "called ComboBox.setMinimumWidth with arg `100`\n"
@@ -274,10 +274,10 @@ class TestLinterGui:
             "called HBox.__init__\n"
             "called PushButton.__init__ with args ('button',) {}\n"
             "called Signal.connect with args ('callback',)\n"
-            "called HBox.addWidget with arg MockComboBox\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            "called HBox.addStretch\n"
-            f"called Grid.addLayout with arg MockHBoxLayout at ({testobj.row}, 1)\n")
+            "called HBox.addWidget with args ComboBox () {}\n"
+            "called HBox.addWidget with args PushButton () {}\n"
+            "called HBox.addStretch with args ()\n"
+            f"called Grid.addLayout with args HBox ({testobj.row}, 1)\n")
 
     def test_show_single_mode_info(self, monkeypatch, capsys):
         """unittest for LinterGui.show_single_mode_info
@@ -292,11 +292,11 @@ class TestLinterGui:
         assert testobj.row == 1
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('locationtext', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0)\n"
+                "called Grid.addWidget with args Label (1, 0) {}\n"
                 "called HBox.__init__\n"
                 f"called Label.__init__ with args ('filename', {testobj})\n"
-                "called HBox.addWidget with arg MockLabel\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (1, 1, 1, 2)\n")
+                "called HBox.addWidget with args Label () {}\n"
+                "called Grid.addLayout with args HBox (1, 1, 1, 2)\n")
 
     def test_show_multi_mode_info(self, monkeypatch, capsys):
         """unittest for LinterGui.show_multi_mode_info
@@ -311,10 +311,10 @@ class TestLinterGui:
         assert testobj.row == 1
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('locationtext', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0, 1, 3)\n"
+                "called Grid.addWidget with args Label (1, 0, 1, 3) {}\n"
                 "called List.__init__\n"
                 "called List.insertItems with args (0, ['file', 'dir', 'file2'])\n"
-                "called Grid.addWidget with arg MockListBox at (1, 0, 1, 3)\n")
+                "called Grid.addWidget with args ListBox (1, 0, 1, 3) {}\n")
 
     def test_add_checkbox_line(self, monkeypatch, capsys):
         """unittest for LinterGui.add_checkbox_line
@@ -334,8 +334,8 @@ class TestLinterGui:
         assert result[1] is None
         assert testobj.row == 2
         assert capsys.readouterr().out == (
-                f"called CheckBox.__init__ with args ('text', {testobj})\n"
-                "called Grid.addWidget with arg MockCheckBox at (2, 1)\n")
+                f"called CheckBox.__init__ with args ('text', {testobj}) {{}}\n"
+                "called Grid.addWidget with args CheckBox (2, 1) {}\n")
         testobj.row = 1
         result = testobj.add_checkbox_line('text', margin=True)
         assert isinstance(result[0], testee.qtw.QCheckBox)
@@ -343,29 +343,29 @@ class TestLinterGui:
         assert testobj.row == 2
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                f"called CheckBox.__init__ with args ('text', {testobj})\n"
-                "called HBox.addSpacing\n"
-                "called HBox.addWidget with arg MockCheckBox\n"
-                "called HBox.addStretch\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (2, 1)\n")
+                f"called CheckBox.__init__ with args ('text', {testobj}) {{}}\n"
+                "called HBox.addSpacing with args (20,)\n"
+                "called HBox.addWidget with args CheckBox () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called Grid.addLayout with args HBox (2, 1)\n")
         testobj.row = 1
         result = testobj.add_checkbox_line('text', True, (1, 2), ('btn', callback))
         assert isinstance(result[0], testee.qtw.QCheckBox)
         assert isinstance(result[1], testee.qtw.QSpinBox)
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                f"called CheckBox.__init__ with args ('text', {testobj})\n"
+                f"called CheckBox.__init__ with args ('text', {testobj}) {{}}\n"
                 "called CheckBox.toggle\n"
-                "called HBox.addWidget with arg MockCheckBox\n"
+                "called HBox.addWidget with args CheckBox () {}\n"
                 "called SpinBox.__init__\n"
                 "called SpinBox.setMinimum with arg '1'\n"
                 "called SpinBox.setValue with arg '2'\n"
-                "called HBox.addWidget with arg MockSpinBox\n"
+                "called HBox.addWidget with args SpinBox () {}\n"
                 f"called PushButton.__init__ with args ('btn', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (2, 1)\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called Grid.addLayout with args HBox (2, 1)\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for LinterGui.add_buttons
@@ -384,15 +384,15 @@ class TestLinterGui:
         assert testobj.row == 1
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args (1,)\n"
                 f"called PushButton.__init__ with args ('xx', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback1},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('yy', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback2},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called Grid.addLayout with arg MockHBoxLayout at (1, 0, 1, 2)\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args (1,)\n"
+                "called Grid.addLayout with args HBox (1, 0, 1, 2)\n")
 
     def test_finalize_display(self, monkeypatch, capsys):
         """unittest for LinterGui.finalize_display
@@ -405,12 +405,12 @@ class TestLinterGui:
         testobj.grid = mockqtw.MockGridLayout()
         assert capsys.readouterr().out == ("called ButtonGroup.__init__ with args ()\n"
                                            "called PushButton.__init__ with args ('xxx',) {}\n"
-                                           "called ButtonGroup.addButton with arg MockPushButton\n"
+                                           "called ButtonGroup.addButton with arg PushButton\n"
                                            "called Grid.__init__\n")
         testobj.finalize_display(buttongroup)
         assert capsys.readouterr().out == ("called VBox.__init__\n"
-                                           "called VBox.addLayout with arg MockGridLayout\n"
-                                           "called Widget.setLayout with arg MockVBoxLayout\n"
+                                           "called VBox.addLayout with args Grid ()\n"
+                                           "called LinterGui.setLayout with arg VBox\n"
                                            "called ButtonGroup.buttons\n"
                                            "called PushButton.setFocus\n")
 
@@ -490,7 +490,7 @@ class TestLinterGui:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         widget = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == "called CheckBox.__init__ with args () {}\n"
         testobj.set_checkbox_value(widget, True)
         assert capsys.readouterr().out == "called CheckBox.setChecked with arg True\n"
 
@@ -499,7 +499,7 @@ class TestLinterGui:
         """
         testobj = self.setup_testobj(monkeypatch, capsys)
         widget = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == "called CheckBox.__init__ with args () {}\n"
         assert not testobj.get_checkbox_value(widget)
         assert capsys.readouterr().out == ("called CheckBox.isChecked\n")
 
@@ -523,7 +523,7 @@ class TestLinterGui:
         testobj.execute_action()
         assert capsys.readouterr().out == (
                 f"called Cursor.__init__ with arg {testee.core.Qt.CursorShape.WaitCursor}\n"
-                "called Application.setOverrideCursor with arg MockCursor\n"
+                "called Application.setOverrideCursor with arg Cursor\n"
                 "called Finder.do_action\n"
                 "called Application.restoreOverrideCursor\n")
 
@@ -586,13 +586,14 @@ class TestFilterOptionsGui:
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
         assert isinstance(testobj.gbox, testee.qtw.QGridLayout)
         assert testobj.row == 0
-        assert capsys.readouterr().out == (f"called Dialog.__init__ with args {parent} () {{}}\n"
-                                           "called Dialog.setWindowTitle with args ('title',)\n"
-                                           "called Dialog.setWindowIcon with args ('icon',)\n"
-                                           "called VBox.__init__\n"
-                                           "called Grid.__init__\n"
-                                           "called VBox.addLayout with arg MockGridLayout\n"
-                                           "called Dialog.setLayout with arg MockVBoxLayout\n")
+        assert capsys.readouterr().out == (
+                f"called FilterOptionsGui.__init__ with args {parent} () {{}}\n"
+                "called FilterOptionsGui.setWindowTitle with arg 'title'\n"
+                "called FilterOptionsGui.setWindowIcon with arg icon\n"
+                "called VBox.__init__\n"
+                "called Grid.__init__\n"
+                "called VBox.addLayout with args Grid ()\n"
+                "called FilterOptionsGui.setLayout with arg VBox\n")
 
     def test_add_title_line(self, monkeypatch, capsys):
         """unittest for FilterOptionsGui.add_title_line
@@ -606,7 +607,7 @@ class TestFilterOptionsGui:
         assert testobj.row == 1
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('text', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0, 1, 2)\n")
+                "called Grid.addWidget with args Label (1, 0, 1, 2) {}\n")
 
     def test_add_textentry_line(self, monkeypatch, capsys):
         """unittest for FilterOptionsGui.add_textentry_line
@@ -622,21 +623,21 @@ class TestFilterOptionsGui:
         assert isinstance(result, testee.qtw.QLineEdit)
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('caption', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0)\n"
+                "called Grid.addWidget with args Label (1, 0) {}\n"
                 f"called LineEdit.__init__ with args ({testobj},)\n"
                 "called LineEdit.setText with arg `initialtext`\n"
-                "called Grid.addWidget with arg MockLineEdit at (1, 1)\n")
+                "called Grid.addWidget with args LineEdit (1, 1) {}\n")
         testobj.row = 0
         result = testobj.add_textentry_line('caption', 'initialtext', 50)
         assert testobj.row == 1
         assert isinstance(result, testee.qtw.QLineEdit)
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('caption', {testobj})\n"
-                "called Grid.addWidget with arg MockLabel at (1, 0)\n"
+                "called Grid.addWidget with args Label (1, 0) {}\n"
                 f"called LineEdit.__init__ with args ({testobj},)\n"
                 "called LineEdit.setMinimumWidth with arg `50`\n"
                 "called LineEdit.setText with arg `initialtext`\n"
-                "called Grid.addWidget with arg MockLineEdit at (1, 1)\n")
+                "called Grid.addWidget with args LineEdit (1, 1) {}\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for FilterOptionsGui.add_buttons
@@ -653,15 +654,15 @@ class TestFilterOptionsGui:
         testobj.add_buttons([('xxx', callback1), ('yyy', callback2)])
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args ()\n"
                 f"called PushButton.__init__ with args ('xxx', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback1},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('yyy', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback2},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_accept(self, monkeypatch, capsys):
         """unittest for FilterOptionsGui.accept
@@ -673,7 +674,7 @@ class TestFilterOptionsGui:
         testobj.master = types.SimpleNamespace(confirm=mock_confirm)
         testobj.accept()
         assert capsys.readouterr().out == ("called FilterOptions.confirm\n"
-                                           "called Dialog.accept\n")
+                                           "called FilterOptionsGui.accept\n")
 
     def test_get_textentry_value(self, monkeypatch, capsys):
         """unittest for FilterOptionsGui.get_textentry_value
@@ -716,11 +717,12 @@ class TestQuietOptionsGui:
         testobj = testee.QuietOptionsGui('master', parent, 'title')
         assert testobj.parent == parent
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
-        assert capsys.readouterr().out == (f"called Dialog.__init__ with args {parent} () {{}}\n"
-                                           "called Dialog.setWindowTitle with args ('title',)\n"
-                                           "called Dialog.setWindowIcon with args ('icon',)\n"
-                                           "called VBox.__init__\n"
-                                           "called Dialog.setLayout with arg MockVBoxLayout\n")
+        assert capsys.readouterr().out == (
+                f"called QuietOptionsGui.__init__ with args {parent} () {{}}\n"
+                "called QuietOptionsGui.setWindowTitle with arg 'title'\n"
+                "called QuietOptionsGui.setWindowIcon with arg icon\n"
+                "called VBox.__init__\n"
+                "called QuietOptionsGui.setLayout with arg VBox\n")
 
     def test_start_line(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.start_line
@@ -740,12 +742,12 @@ class TestQuietOptionsGui:
         testobj.add_text_to_line(line, 'text')
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('text', {testobj})\n"
-                "called HBox.addWidget with arg MockLabel\n")
+                "called HBox.addWidget with args Label () {}\n")
         testobj.add_text_to_line(line, 'text', 5)
         assert capsys.readouterr().out == (
-                "called HBox.addSpacing\n"
+                "called HBox.addSpacing with args (5,)\n"
                 f"called Label.__init__ with args ('text', {testobj})\n"
-                "called HBox.addWidget with arg MockLabel\n")
+                "called HBox.addWidget with args Label () {}\n")
 
     def test_add_radiobutton_to_line(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.add_radiobutton_to_line
@@ -758,13 +760,13 @@ class TestQuietOptionsGui:
         assert isinstance(result, testee.qtw.QRadioButton)
         assert capsys.readouterr().out == (
                 f"called RadioButton.__init__ with args ('text', {testobj}) {{}}\n"
-                "called HBox.addWidget with arg MockRadioButton\n")
+                "called HBox.addWidget with args RadioButton () {}\n")
         result = testobj.add_radiobutton_to_line(line, 'text', True)
         assert isinstance(result, testee.qtw.QRadioButton)
         assert capsys.readouterr().out == (
                 f"called RadioButton.__init__ with args ('text', {testobj}) {{}}\n"
-                "called HBox.addWidget with arg MockRadioButton\n"
-                "called RadioButton.setChecked with arg `True`\n")
+                "called HBox.addWidget with args RadioButton () {}\n"
+                "called RadioButton.setChecked with arg True\n")
 
     def test_add_textentry_to_line(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.add_textentry_to_line
@@ -777,14 +779,14 @@ class TestQuietOptionsGui:
         assert isinstance(result, testee.qtw.QLineEdit)
         assert capsys.readouterr().out == (f"called LineEdit.__init__ with args ({testobj},)\n"
                                            "called LineEdit.setText with arg `initialtext`\n"
-                                           "called HBox.addWidget with arg MockLineEdit\n")
+                                           "called HBox.addWidget with args LineEdit () {}\n")
         result = testobj.add_textentry_to_line(line, 'initialtext', width=10)
         assert isinstance(result, testee.qtw.QLineEdit)
         assert capsys.readouterr().out == (f"called LineEdit.__init__ with args ({testobj},)\n"
                                            "called LineEdit.setMaximumWidth with arg `10`\n"
                                            "called LineEdit.setMinimumWidth with arg `10`\n"
                                            "called LineEdit.setText with arg `initialtext`\n"
-                                           "called HBox.addWidget with arg MockLineEdit\n")
+                                           "called HBox.addWidget with args LineEdit () {}\n")
 
     def test_add_button_to_line(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.add_button_to_line
@@ -799,7 +801,7 @@ class TestQuietOptionsGui:
         assert capsys.readouterr().out == (
                 f"called PushButton.__init__ with args ('text', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addWidget with arg MockPushButton\n")
+                "called HBox.addWidget with args PushButton () {}\n")
 
     def test_end_line(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.end_line
@@ -809,8 +811,8 @@ class TestQuietOptionsGui:
         line = mockqtw.MockHBoxLayout()
         assert capsys.readouterr().out == "called VBox.__init__\ncalled HBox.__init__\n"
         testobj.end_line(line)
-        assert capsys.readouterr().out == ("called HBox.addStretch\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+        assert capsys.readouterr().out == ("called HBox.addStretch with args ()\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.add_buttons
@@ -827,15 +829,15 @@ class TestQuietOptionsGui:
         testobj.add_buttons([('xx', callback1), ('yy', callback2)])
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args ()\n"
                 f"called PushButton.__init__ with args ('xx', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback1},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('yy', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback2},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def _test_browse(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.browse
@@ -849,13 +851,13 @@ class TestQuietOptionsGui:
         """unittest for QuietOptionsGui.accept
         """
         def mock_confirm():
-            print('called FilterOptions.confirm')
+            print('called QuietOptions.confirm')
         monkeypatch.setattr(testee.qtw.QDialog, 'accept', mockqtw.MockDialog.accept)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.master = types.SimpleNamespace(confirm=mock_confirm)
         testobj.accept()
-        assert capsys.readouterr().out == ("called FilterOptions.confirm\n"
-                                           "called Dialog.accept\n")
+        assert capsys.readouterr().out == ("called QuietOptions.confirm\n"
+                                           "called QuietOptionsGui.accept\n")
 
     def test_set_radiobutton_value(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.set_radiobutton_value
@@ -864,7 +866,7 @@ class TestQuietOptionsGui:
         assert capsys.readouterr().out == "called RadioButton.__init__ with args () {}\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.set_radiobutton_value(rb, 'value')
-        assert capsys.readouterr().out == "called RadioButton.setChecked with arg `value`\n"
+        assert capsys.readouterr().out == "called RadioButton.setChecked with arg value\n"
 
     def test_get_radiobutton_value(self, monkeypatch, capsys):
         """unittest for QuietOptionsGui.get_radiobutton_value
@@ -925,11 +927,12 @@ class TestSelectNamesGui:
         testobj = testee.SelectNamesGui('master', parent, 'title')
         assert testobj.parent == parent
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
-        assert capsys.readouterr().out == (f"called Dialog.__init__ with args {parent} () {{}}\n"
-                                           "called Dialog.setWindowTitle with args ('title',)\n"
-                                           "called Dialog.setWindowIcon with args ('icon',)\n"
-                                           "called VBox.__init__\n"
-                                           "called Dialog.setLayout with arg MockVBoxLayout\n")
+        assert capsys.readouterr().out == (
+                f"called SelectNamesGui.__init__ with args {parent} () {{}}\n"
+                "called SelectNamesGui.setWindowTitle with arg 'title'\n"
+                "called SelectNamesGui.setWindowIcon with arg icon\n"
+                "called VBox.__init__\n"
+                "called SelectNamesGui.setLayout with arg VBox\n")
 
     def test_start_line(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.start_line
@@ -940,7 +943,7 @@ class TestSelectNamesGui:
         assert capsys.readouterr().out == "called VBox.__init__\n"
         assert isinstance(testobj.start_line(), testee.qtw.QHBoxLayout)
         assert capsys.readouterr().out == ("called HBox.__init__\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_text_to_line(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.add_text_line
@@ -952,7 +955,7 @@ class TestSelectNamesGui:
         testobj.add_text_to_line(line, 'text')
         assert capsys.readouterr().out == (
                 f"called Label.__init__ with args ('text', {testobj})\n"
-                "called HBox.addWidget with arg MockLabel\n")
+                "called HBox.addWidget with args Label () {}\n")
 
     def test_add_checkbox_to_line(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.add_checkbox_to_line
@@ -966,16 +969,16 @@ class TestSelectNamesGui:
         result = testobj.add_checkbox_to_line(line, 'text', callback)
         assert isinstance(result, testee.qtw.QCheckBox)
         assert capsys.readouterr().out == (
-                f"called CheckBox.__init__ with args ('text', {testobj})\n"
+                f"called CheckBox.__init__ with args ('text', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addWidget with arg MockCheckBox\n")
+                "called HBox.addWidget with args CheckBox () {}\n")
         result = testobj.add_checkbox_to_line(line, 'text', callback, before=10)
         assert isinstance(result, testee.qtw.QCheckBox)
         assert capsys.readouterr().out == (
-                f"called CheckBox.__init__ with args ('text', {testobj})\n"
+                f"called CheckBox.__init__ with args ('text', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addSpacing\n"
-                "called HBox.addWidget with arg MockCheckBox\n")
+                "called HBox.addSpacing with args (10,)\n"
+                "called HBox.addWidget with args CheckBox () {}\n")
 
     def test_add_button_to_line(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.add_button_to_line
@@ -990,13 +993,13 @@ class TestSelectNamesGui:
         assert capsys.readouterr().out == (
                 f"called PushButton.__init__ with args ('text', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addWidget with arg MockPushButton\n")
+                "called HBox.addWidget with args PushButton () {}\n")
         testobj.add_button_to_line(line, 'text', callback, before=10)
         assert capsys.readouterr().out == (
                 f"called PushButton.__init__ with args ('text', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addSpacing\n"
-                "called HBox.addWidget with arg MockPushButton\n")
+                "called HBox.addSpacing with args (10,)\n"
+                "called HBox.addWidget with args PushButton () {}\n")
 
     def test_create_checkbox_list(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.create_checkbox_list
@@ -1014,22 +1017,22 @@ class TestSelectNamesGui:
             assert isinstance(item, testee.qtw.QCheckBox)
         assert isinstance(testobj.frm, testee.qtw.QFrame)
         assert capsys.readouterr().out == (
-                "called Frame.__init__\n"
+                f"called Frame.__init__ with args ({testobj},) {{}}\n"
                 "called VBox.__init__\n"
-                f"called CheckBox.__init__ with args ('xx', {testobj.frm})\n"
+                f"called CheckBox.__init__ with args ('xx', {testobj.frm}) {{}}\n"
                 "called HBox.__init__\n"
-                "called HBox.addWidget with arg MockCheckBox\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n"
-                f"called CheckBox.__init__ with args ('yy', {testobj.frm})\n"
+                "called HBox.addWidget with args CheckBox () {}\n"
+                "called VBox.addLayout with args HBox ()\n"
+                f"called CheckBox.__init__ with args ('yy', {testobj.frm}) {{}}\n"
                 "called HBox.__init__\n"
-                "called HBox.addWidget with arg MockCheckBox\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n"
-                "called Frame.setLayout with arg MockVBoxLayout\n"
-                f"called ScrollArea.__init__ with args ({testobj},)\n"
-                "called ScrollArea.setWidget with arg `MockFrame`\n"
+                "called HBox.addWidget with args CheckBox () {}\n"
+                "called VBox.addLayout with args HBox ()\n"
+                "called Frame.setLayout with arg VBox\n"
+                f"called ScrollArea.__init__ with args ({testobj},) {{}}\n"
+                "called ScrollArea.setWidget with arg `Frame`\n"
                 "called HBox.__init__\n"
-                "called HBox.addWidget with arg MockScrollArea\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args ScrollArea () {}\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_create_button_bar(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.create_button_bar
@@ -1046,21 +1049,21 @@ class TestSelectNamesGui:
         testobj.create_button_bar([('xx', callback1), ('yy', callback2)])
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args ()\n"
                 f"called PushButton.__init__ with args ('xx', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback1},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('yy', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback2},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_get_checkbox_text(self, monkeypatch, capsys):
         """unittest for SelectNamesGui.get_checkbox_text
         """
         cb = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == "called CheckBox.__init__ with args () {}\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         assert not testobj.get_checkbox_text(cb)
         assert capsys.readouterr().out == "called CheckBox.text\n"
@@ -1069,7 +1072,7 @@ class TestSelectNamesGui:
         """unittest for SelectNamesGui.get_checkbox_value
         """
         cb = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == "called CheckBox.__init__ with args () {}\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         assert not testobj.get_checkbox_value(cb)
         assert capsys.readouterr().out == "called CheckBox.isChecked\n"
@@ -1078,7 +1081,7 @@ class TestSelectNamesGui:
         """unittest for SelectNamesGui.set_checkbox_value
         """
         cb = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == "called CheckBox.__init__\n"
+        assert capsys.readouterr().out == "called CheckBox.__init__ with args () {}\n"
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.set_checkbox_value(cb, 'value')
         assert capsys.readouterr().out == "called CheckBox.setChecked with arg value\n"
@@ -1087,13 +1090,13 @@ class TestSelectNamesGui:
         """unittest for SelectNamesGui.accept
         """
         def mock_confirm():
-            print('called FilterOptions.confirm')
+            print('called SelectNames.confirm')
         monkeypatch.setattr(testee.qtw.QDialog, 'accept', mockqtw.MockDialog.accept)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.master = types.SimpleNamespace(confirm=mock_confirm)
         testobj.accept()
-        assert capsys.readouterr().out == ("called FilterOptions.confirm\n"
-                                           "called Dialog.accept\n")
+        assert capsys.readouterr().out == ("called SelectNames.confirm\n"
+                                           "called SelectNamesGui.accept\n")
 
 
 class TestResultsGui:
@@ -1127,12 +1130,12 @@ class TestResultsGui:
         parent = types.SimpleNamespace(appicon='icon')
         testobj = testee.ResultsGui('master', parent, 'title', 26)
         assert isinstance(testobj.vbox, testee.qtw.QVBoxLayout)
-        assert capsys.readouterr().out == (f"called Dialog.__init__ with args {parent} () {{}}\n"
-                                           "called Dialog.setWindowTitle with args ('title',)\n"
-                                           "called Dialog.setWindowIcon with args ('icon',)\n"
+        assert capsys.readouterr().out == (f"called ResultsGui.__init__ with args {parent} () {{}}\n"
+                                           "called ResultsGui.setWindowTitle with arg 'title'\n"
+                                           "called ResultsGui.setWindowIcon with arg icon\n"
                                            "called VBox.__init__\n"
-                                           "called Dialog.setLayout with arg MockVBoxLayout\n"
-                                           "called Dialog.resize with args (600, 480)\n")
+                                           "called ResultsGui.setLayout with arg VBox\n"
+                                           "called ResultsGui.resize with args (600, 480)\n")
 
     def test_add_top_text(self, monkeypatch, capsys):
         """unittest for ResultsGui.add_top_text
@@ -1145,8 +1148,8 @@ class TestResultsGui:
         testobj.add_top_text('text')
         assert capsys.readouterr().out == ("called HBox.__init__\n"
                                            f"called Label.__init__ with args ('text', {testobj})\n"
-                                           "called HBox.addWidget with arg MockLabel\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called HBox.addWidget with args Label () {}\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_combobox_line(self, monkeypatch, capsys):
         """unittest for ResultsGui.add_combobox_line
@@ -1163,15 +1166,15 @@ class TestResultsGui:
         assert isinstance(result[1], testee.qtw.QComboBox)
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n"
+                "called VBox.addLayout with args HBox ()\n"
                 f"called Label.__init__ with args ('text', {testobj})\n"
-                "called HBox.addWidget with arg MockLabel\n"
+                "called HBox.addWidget with args Label () {}\n"
                 "called ComboBox.__init__\n"
                 "called ComboBox.addItems with arg ['it', 'ems']\n"
                 "called ComboBox.setEditable with arg `False`\n"
                 f"called Signal.connect with args ({testobj.master.populate_list},)\n"
-                "called HBox.addWidget with arg MockComboBox\n"
-                "called HBox.addStretch\n")
+                "called HBox.addWidget with args ComboBox () {}\n"
+                "called HBox.addStretch with args ()\n")
 
     def test_add_button_to_line(self, monkeypatch, capsys):
         """unittest for ResultsGui.add_button_to_line
@@ -1186,7 +1189,7 @@ class TestResultsGui:
         assert capsys.readouterr().out == (
                 f"called PushButton.__init__ with args ('text', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback},)\n"
-                "called HBox.addWidget with arg MockPushButton\n")
+                "called HBox.addWidget with args PushButton () {}\n")
 
     def test_add_results_list(self, monkeypatch, capsys):
         """unittest for ResultsGui.add_results_list
@@ -1206,8 +1209,8 @@ class TestResultsGui:
                                            "called Font.setPointSize\n"
                                            "called Editor.setCurrentFont\n"
                                            "called Editor.setReadOnly with arg `True`\n"
-                                           "called HBox.addWidget with arg MockEditorWidget\n"
-                                           "called VBox.addLayout with arg MockHBoxLayout\n")
+                                           "called HBox.addWidget with args EditorWidget () {}\n"
+                                           "called VBox.addLayout with args HBox ()\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for ResultsGui.add_buttons
@@ -1224,15 +1227,15 @@ class TestResultsGui:
         testobj.add_buttons([('xx', callback1), ('yy', callback2)])
         assert capsys.readouterr().out == (
                 "called HBox.__init__\n"
-                "called HBox.addStretch\n"
+                "called HBox.addStretch with args ()\n"
                 f"called PushButton.__init__ with args ('xx', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback1},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
+                "called HBox.addWidget with args PushButton () {}\n"
                 f"called PushButton.__init__ with args ('yy', {testobj}) {{}}\n"
                 f"called Signal.connect with args ({callback2},)\n"
-                "called HBox.addWidget with arg MockPushButton\n"
-                "called HBox.addStretch\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args PushButton () {}\n"
+                "called HBox.addStretch with args ()\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_get_combobox_value(self, monkeypatch, capsys):
         """unittest for ResultsGui.get_combobox_value
@@ -1270,7 +1273,7 @@ class TestResultsGui:
         monkeypatch.setattr(testee.qtw.QDialog, 'done', mockqtw.MockDialog.done)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.klaar()
-        assert capsys.readouterr().out == "called Dialog.done with arg `0`\n"
+        assert capsys.readouterr().out == "called ResultsGui.done with arg `0`\n"
 
     def test_copy_to_clipboard(self, monkeypatch, capsys):
         """unittest for ResultsGui.copy_to_clipboard
